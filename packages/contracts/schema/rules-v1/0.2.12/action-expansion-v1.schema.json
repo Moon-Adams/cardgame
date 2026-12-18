@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/action-expansion-v1.schema.json",
+  "title": "E04a-接口 action-expansion/1",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "action-expansion/1"
+    },
+    "definitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/definition"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "definitions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "literal"
+            },
+            "value": {}
+          },
+          "required": [
+            "source",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "actor"
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "lockedInput"
+            },
+            "roundId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "source",
+            "roundId",
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "query"
+            },
+            "queryId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "source",
+            "queryId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "parameter"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "source",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "source": {
+              "const": "stepResult"
+            },
+            "stepId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "output": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "source",
+            "stepId",
+            "output"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "method"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "methodId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$",
+              "not": {
+                "enum": [
+                  "T.SPECIAL",
+                  "C.COMPOSE"
+                ]
+              }
+            },
+            "receiver": {
+              "$ref": "#/$defs/source"
+            },
+            "arguments": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "maxProperties": 32
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "methodId",
+            "receiver",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "kind": {
+              "const": "compose"
+            },
+            "definitionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "arguments": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "maxProperties": 32
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "definitionId",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "kind": {
+              "const": "special"
+            },
+            "definitionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "arguments": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "maxProperties": 32
+            },
+            "receiver": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "definitionId",
+            "arguments",
+            "receiver"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "definition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "compose"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "parameterTypes": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "maxProperties": 32
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "parameterTypes",
+            "steps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "special"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "parameterTypes": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "maxProperties": 32
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            },
+            "ownerDefinitionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "parameterTypes",
+            "steps",
+            "ownerDefinitionId"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "mount": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "compose"
+            },
+            "definitionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "arguments": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "maxProperties": 32
+            }
+          },
+          "required": [
+            "kind",
+            "definitionId",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "special"
+            },
+            "definitionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            },
+            "arguments": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/source"
+              },
+              "maxProperties": 32
+            },
+            "receiver": {
+              "$ref": "#/$defs/source"
+            }
+          },
+          "required": [
+            "kind",
+            "definitionId",
+            "arguments",
+            "receiver"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expansionInvocation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "flowId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "expansionBinding": {
+          "$ref": "#/$defs/mount"
+        }
+      },
+      "required": [
+        "id",
+        "eventId",
+        "flowId",
+        "expansionBinding"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

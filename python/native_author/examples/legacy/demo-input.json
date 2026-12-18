@@ -1,0 +1,105 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.0",
+    "semanticVersion": "0.2.0",
+    "packageId": "demo-input",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "player",
+        "id": "p1",
+        "fields": [
+          "answer"
+        ]
+      },
+      {
+        "kind": "player",
+        "id": "p2",
+        "fields": [
+          "answer"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s1",
+          "s2"
+        ],
+        "inputRounds": [
+          {
+            "id": "ask",
+            "stateId": "s1",
+            "mode": "all",
+            "participantRefs": [
+              "p1",
+              "p2"
+            ],
+            "default": null
+          }
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "q1",
+        "expression": {
+          "basis": "locked_input",
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "p1",
+              "readField": "answer"
+            },
+            {
+              "id": "b",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "p2",
+              "readField": "answer"
+            },
+            {
+              "id": "less",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "lt",
+              "args": [
+                {
+                  "from": "a",
+                  "param": "a"
+                },
+                {
+                  "from": "b",
+                  "param": "b"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "go",
+              "flow": "main",
+              "state": "s1",
+              "condition": "less",
+              "target": "s2"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [],
+    "invocations": []
+  },
+  "materialImports": []
+}

@@ -1,0 +1,1896 @@
+{
+  "version": "0.1.0",
+  "baseline": "RB-2026-11-19-R4",
+  "source": "新规则书/对象交互/02-交互目录.json",
+  "sourceInventory": {
+    "对象模型/02-对局.md": {
+      "MCH01": "M.INIT",
+      "MCH02": "M.START",
+      "MCH03": "M.ROUND",
+      "MCH04": "M.END",
+      "MCH05": "M.SEAL",
+      "MCH06": "M.RECOVER"
+    },
+    "对象模型/03-玩家.md": {
+      "PY01": "M.SEAT",
+      "PY02": "P.PARTICIPATE",
+      "PY03": "O.OWNER",
+      "PY04": "O.CONTROL"
+    },
+    "物料/01-卡牌.md": {
+      "C01": "T.CARD_FLIP",
+      "C02": "T.FORM",
+      "C03": "H.WRITE",
+      "C04": "T.SPECIAL"
+    },
+    "物料/02-地图.md": {
+      "Q01": "T.MAP_QUERY",
+      "Q02": "T.MAP_QUERY",
+      "Q03": "T.MAP_QUERY",
+      "Q04": "T.MAP_QUERY",
+      "Q05": "T.MAP_QUERY",
+      "A01": "H.WRITE",
+      "A02": "T.MAP_FIELD",
+      "A03": "T.MAP_FIELD"
+    },
+    "物料/03-棋子.md": {
+      "P01": "T.PLACE",
+      "P02": "T.MOVE",
+      "P03": "T.RELOCATE",
+      "P04": "T.RECYCLE",
+      "P05": "T.FORM"
+    },
+    "物料/04-旗帜与设施.md": {
+      "FQ01": "T.PLACE",
+      "FQ02": "T.RELOCATE",
+      "FQ03": "O.OWNER",
+      "FQ04": "T.FORM",
+      "FQ05": "T.RECYCLE",
+      "FQ06": "T.SPECIAL"
+    },
+    "物料/05-资源筹码与货币.md": {
+      "ZY01": "Z.TRANSFER",
+      "ZY02": "Z.QUANTITY",
+      "ZY03": "Z.STOCK"
+    },
+    "物料/06-骰子.md": {
+      "D01": "T.ROLL",
+      "D02": "T.ROLL",
+      "D03": "T.SET_FACE"
+    },
+    "物料/07-状态标记.md": {
+      "BJ01": "H.GRANT",
+      "BJ02": "T.MARKER_REMOVE",
+      "BJ03": "T.MARKER_COUNT",
+      "BJ04": "T.MARKER_COUNT",
+      "BJ05": "H.WRITE",
+      "BJ06": "T.REATTACH"
+    },
+    "附属能力/01-变量与属性.md": {
+      "V01": "H.READ",
+      "V02": "H.WRITE",
+      "V03": "H.WRITE",
+      "V04": "H.WRITE"
+    },
+    "附属能力/02-计时器.md": {
+      "TMR01": "H.TIMER",
+      "TMR02": "H.TIMER",
+      "TMR03": "H.TIMER",
+      "TMR04": "H.TIMER",
+      "TMR05": "H.TIMER"
+    },
+    "附属能力/03-寄存器.md": {
+      "R01": "H.REGISTER",
+      "R02": "H.REGISTER",
+      "R03": "H.REGISTER",
+      "R04": "H.REGISTER"
+    },
+    "规则组织/02-牌型字典与判定.md": {
+      "PDX01": "Q.PATTERN",
+      "PDX02": "Q.PATTERN",
+      "PDX03": "Q.PATTERN"
+    }
+  },
+  "operations": [
+    {
+      "operation": "M.INIT",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "startup",
+      "commit": "startup",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH01"
+    },
+    {
+      "operation": "M.START",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "startup",
+      "commit": "startup",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH02"
+    },
+    {
+      "operation": "M.SEAT",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/02-对局.md",
+      "anchor": "席位安排方法"
+    },
+    {
+      "operation": "M.ROUND",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH03"
+    },
+    {
+      "operation": "M.END",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "result_control",
+      "commit": "result_control",
+      "module": "domain.match",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH04"
+    },
+    {
+      "operation": "M.SEAL",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "terminal",
+      "commit": "terminal",
+      "module": "domain.match",
+      "task": "TASK-11",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH05"
+    },
+    {
+      "operation": "M.RECOVER",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "recovery",
+      "commit": "recovery",
+      "module": "domain.match",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "对象模型/02-对局.md",
+      "anchor": "MCH06"
+    },
+    {
+      "operation": "M.CREATE_T",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/04-物料.md",
+      "anchor": "交互订正：创建接收者"
+    },
+    {
+      "operation": "M.CREATE_Z",
+      "category": "object_method",
+      "receiverKinds": [
+        "M"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.match",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "区域创建由所属对局"
+    },
+    {
+      "operation": "P.PARTICIPATE",
+      "category": "object_method",
+      "receiverKinds": [
+        "P"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.player",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/03-玩家.md",
+      "anchor": "PY02"
+    },
+    {
+      "operation": "O.OWNER",
+      "category": "object_method",
+      "receiverKinds": [
+        "T",
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.ownership",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/03-玩家.md",
+      "anchor": "PY03"
+    },
+    {
+      "operation": "O.CONTROL",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.ownership",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/03-玩家.md",
+      "anchor": "PY04"
+    },
+    {
+      "operation": "Z.SELECT",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "query",
+      "commit": "query",
+      "module": "domain.region",
+      "task": "TASK-04",
+      "fixture": null,
+      "source": "对象模型/05-区域.md",
+      "anchor": "有序区域支持"
+    },
+    {
+      "operation": "Z.ADJUST",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_region.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "余额与库存本地增减"
+    },
+    {
+      "operation": "Z.INSERT",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "首次放入与来源转移"
+    },
+    {
+      "operation": "Z.TRANSFER",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "物料/05-资源筹码与货币.md",
+      "anchor": "ZY01"
+    },
+    {
+      "operation": "Z.QUANTITY",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/05-资源筹码与货币.md",
+      "anchor": "ZY02"
+    },
+    {
+      "operation": "Z.STOCK",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/05-资源筹码与货币.md",
+      "anchor": "ZY03"
+    },
+    {
+      "operation": "Z.EXCHANGE",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "多向交换由调用配置"
+    },
+    {
+      "operation": "Z.SHUFFLE",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/05-区域.md",
+      "anchor": "洗牌仅对选定实例"
+    },
+    {
+      "operation": "Z.ORDER",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_region.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "选取、洗牌、重排"
+    },
+    {
+      "operation": "Z.FACE",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/05-区域.md",
+      "anchor": "朝向保存在成员放置关系"
+    },
+    {
+      "operation": "Z.FLIP_BATCH",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "批量翻面"
+    },
+    {
+      "operation": "Z.VIEW",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "projection",
+      "commit": "query",
+      "module": "domain.region",
+      "task": "TASK-06",
+      "fixture": null,
+      "source": "对象模型/05-区域.md",
+      "anchor": "区域可见规则根据观察者"
+    },
+    {
+      "operation": "Z.REMOVE",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/05-区域.md",
+      "anchor": "区域移除前须显式处置"
+    },
+    {
+      "operation": "Z.SPATIAL",
+      "category": "object_method",
+      "receiverKinds": [
+        "Z"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.region",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "对象模型/05-区域.md",
+      "anchor": "空间位置的唯一映射"
+    },
+    {
+      "operation": "T.CARD_FLIP",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/01-卡牌.md",
+      "anchor": "C01"
+    },
+    {
+      "operation": "T.FORM",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/01-卡牌.md",
+      "anchor": "C02"
+    },
+    {
+      "operation": "T.SPECIAL",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "expanded_segment",
+      "commit": "expanded_segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/01-卡牌.md",
+      "anchor": "C04"
+    },
+    {
+      "operation": "T.PLACE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/03-棋子.md",
+      "anchor": "P01"
+    },
+    {
+      "operation": "T.MOVE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/03-棋子.md",
+      "anchor": "P02"
+    },
+    {
+      "operation": "T.RELOCATE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/03-棋子.md",
+      "anchor": "P03"
+    },
+    {
+      "operation": "T.RECYCLE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/03-棋子.md",
+      "anchor": "P04"
+    },
+    {
+      "operation": "T.DESTROY",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/04-物料.md",
+      "anchor": "附着树与销毁闭包"
+    },
+    {
+      "operation": "T.MAP_QUERY",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "query",
+      "commit": "query",
+      "module": "domain.material",
+      "task": "TASK-04",
+      "fixture": "tests/rules_v1/query/test_query.py",
+      "source": "物料/02-地图.md",
+      "anchor": "Q01"
+    },
+    {
+      "operation": "T.MAP_FIELD",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/02-地图.md",
+      "anchor": "A02"
+    },
+    {
+      "operation": "T.ROLL",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/06-骰子.md",
+      "anchor": "D01"
+    },
+    {
+      "operation": "T.SET_FACE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/06-骰子.md",
+      "anchor": "D03"
+    },
+    {
+      "operation": "H.GRANT",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.capability",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_attach.py",
+      "source": "物料/07-状态标记.md",
+      "anchor": "BJ01"
+    },
+    {
+      "operation": "T.MARKER_REMOVE",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/07-状态标记.md",
+      "anchor": "BJ02"
+    },
+    {
+      "operation": "T.MARKER_COUNT",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/07-状态标记.md",
+      "anchor": "BJ03"
+    },
+    {
+      "operation": "T.REATTACH",
+      "category": "object_method",
+      "receiverKinds": [
+        "T"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.material",
+      "task": "TASK-03",
+      "fixture": "tests/rules_v1/domain/test_attach.py",
+      "source": "物料/07-状态标记.md",
+      "anchor": "BJ06"
+    },
+    {
+      "operation": "F.ENTER",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.flow",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**进入**"
+    },
+    {
+      "operation": "F.INPUT",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "ingress",
+      "commit": "ingress",
+      "module": "domain.flow",
+      "task": "TASK-06",
+      "fixture": "tests/rules_v1/runtime/test_l0.py",
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**开放输入**"
+    },
+    {
+      "operation": "F.LOCK",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "input_close",
+      "commit": "input_close",
+      "module": "domain.flow",
+      "task": "TASK-06",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**锁定／关闭输入**"
+    },
+    {
+      "operation": "F.TRANSITION",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "result_control",
+      "commit": "result_control",
+      "module": "domain.flow",
+      "task": "TASK-10",
+      "fixture": "tests/rules_v1/runtime/test_l0.py",
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**跳转**"
+    },
+    {
+      "operation": "F.SUSPEND",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "result_control",
+      "commit": "result_control",
+      "module": "domain.flow",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**挂起／恢复**"
+    },
+    {
+      "operation": "F.RESUME",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "result_control",
+      "commit": "result_control",
+      "module": "domain.flow",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "规则组织/03-执行顺序与跨对象协作.md",
+      "anchor": "恢复后先从原继续位置"
+    },
+    {
+      "operation": "F.FINISH",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "result_control",
+      "commit": "result_control",
+      "module": "domain.flow",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**结束流程**"
+    },
+    {
+      "operation": "F.RECOVER",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "recovery",
+      "commit": "recovery",
+      "module": "domain.flow",
+      "task": "TASK-10",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "**处置流程故障**"
+    },
+    {
+      "operation": "F.STEP",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.flow",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "物料/03-棋子.md",
+      "anchor": "交互订正：唯一区域和联合提交"
+    },
+    {
+      "operation": "H.READ",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "query",
+      "commit": "query",
+      "module": "domain.capability",
+      "task": "TASK-04",
+      "fixture": "tests/rules_v1/domain/test_match.py",
+      "source": "附属能力/01-变量与属性.md",
+      "anchor": "V01"
+    },
+    {
+      "operation": "H.WRITE",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.capability",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "附属能力/01-变量与属性.md",
+      "anchor": "V02"
+    },
+    {
+      "operation": "H.TIMER",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.capability",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "附属能力/02-计时器.md",
+      "anchor": "TMR01"
+    },
+    {
+      "operation": "H.REGISTER",
+      "category": "object_method",
+      "receiverKinds": [
+        "M",
+        "P",
+        "T",
+        "Z",
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.capability",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "附属能力/03-寄存器.md",
+      "anchor": "R01"
+    },
+    {
+      "operation": "Q.PATTERN",
+      "category": "query_config",
+      "receiverKinds": [],
+      "phase": "query",
+      "commit": "query",
+      "module": "query",
+      "task": "TASK-04",
+      "fixture": "tests/rules_v1/query/test_query.py",
+      "source": "规则组织/02-牌型字典与判定.md",
+      "anchor": "PDX01"
+    },
+    {
+      "operation": "Q.COLLECTION",
+      "category": "query_config",
+      "receiverKinds": [],
+      "phase": "query",
+      "commit": "query",
+      "module": "query",
+      "task": "TASK-04",
+      "fixture": "tests/rules_v1/query/test_query.py",
+      "source": "规则组织/04-有限集合查询与配置样例.md",
+      "anchor": "基本节点"
+    },
+    {
+      "operation": "F.START_CHILD",
+      "category": "object_method",
+      "receiverKinds": [
+        "F"
+      ],
+      "phase": "segment",
+      "commit": "segment",
+      "module": "domain.flow",
+      "task": "TASK-03",
+      "fixture": null,
+      "source": "对象模型/06-流程与实状态.md",
+      "anchor": "子流程启动"
+    },
+    {
+      "operation": "C.COMPOSE",
+      "category": "method_config",
+      "receiverKinds": [],
+      "phase": "compiled_configuration",
+      "commit": "compiled_configuration",
+      "module": "compiler",
+      "task": "TASK-05",
+      "fixture": null,
+      "source": "规则组织/01-玩家调用与方法编排.md",
+      "anchor": "## 六、方法组合、支付与结果"
+    }
+  ],
+  "obligations": {
+    "total": 295,
+    "partitions": [
+      {
+        "operation": "C.COMPOSE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "compiler",
+        "task": "TASK-05"
+      },
+      {
+        "operation": "F.ENTER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "F.FINISH",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "F.INPUT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-06"
+      },
+      {
+        "operation": "F.LOCK",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-06"
+      },
+      {
+        "operation": "F.RECOVER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "F.RESUME",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "F.START_CHILD",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "F.STEP",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "F.SUSPEND",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "F.TRANSITION",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.flow",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "H.GRANT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.capability",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "H.READ",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.capability",
+        "task": "TASK-04"
+      },
+      {
+        "operation": "H.REGISTER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.capability",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "H.TIMER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.capability",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "H.WRITE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.capability",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.CREATE_T",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.CREATE_Z",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.END",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "M.INIT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.RECOVER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-10"
+      },
+      {
+        "operation": "M.ROUND",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.SEAL",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-11"
+      },
+      {
+        "operation": "M.SEAT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "M.START",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.match",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "O.CONTROL",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.ownership",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "O.OWNER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.ownership",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "P.PARTICIPATE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.player",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Q.COLLECTION",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "query",
+        "task": "TASK-04"
+      },
+      {
+        "operation": "Q.PATTERN",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "query",
+        "task": "TASK-04"
+      },
+      {
+        "operation": "T.CARD_FLIP",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.DESTROY",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.FORM",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.MAP_FIELD",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.MAP_QUERY",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-04"
+      },
+      {
+        "operation": "T.MARKER_COUNT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.MARKER_REMOVE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.MOVE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.PLACE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.REATTACH",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.RECYCLE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.RELOCATE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.ROLL",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.SET_FACE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "T.SPECIAL",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.material",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.ADJUST",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.EXCHANGE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.FACE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.FLIP_BATCH",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.INSERT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.ORDER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.QUANTITY",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.REMOVE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.SELECT",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-04"
+      },
+      {
+        "operation": "Z.SHUFFLE",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.SPATIAL",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.STOCK",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.TRANSFER",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-03"
+      },
+      {
+        "operation": "Z.VIEW",
+        "count": 5,
+        "cases": [
+          "BASE-ALIAS",
+          "BASE-FAILURE",
+          "BASE-LIFETIME",
+          "BASE-READPOINT",
+          "BASE-TYPE"
+        ],
+        "module": "domain.region",
+        "task": "TASK-06"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "R3-01",
+      "summary": "空间唯一与删除关联",
+      "modules": [
+        "model",
+        "domain.region",
+        "map"
+      ],
+      "tasks": [
+        "TASK-03",
+        "TASK-13"
+      ],
+      "fixture": "tests/rules_v1/domain/test_match.py"
+    },
+    {
+      "id": "R3-02",
+      "summary": "销毁闭包、回滚和 end 恰一次",
+      "modules": [
+        "lifecycle",
+        "marker",
+        "timer",
+        "register"
+      ],
+      "tasks": [
+        "TASK-11"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "R3-03",
+      "summary": "同刻合批与跨截止复核",
+      "modules": [
+        "scheduler",
+        "timer"
+      ],
+      "tasks": [
+        "TASK-11"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "R3-04",
+      "summary": "来源、投递及依赖分开",
+      "modules": [
+        "matching",
+        "flow",
+        "record"
+      ],
+      "tasks": [
+        "TASK-10",
+        "TASK-11"
+      ],
+      "fixture": "tests/rules_v1/domain/test_match.py"
+    },
+    {
+      "id": "R3-05",
+      "summary": "外层段唯一归属",
+      "modules": [
+        "compiler",
+        "domain",
+        "executor"
+      ],
+      "tasks": [
+        "TASK-10"
+      ],
+      "fixture": "tests/rules_v1/runtime/test_competition.py"
+    },
+    {
+      "id": "R3-06",
+      "summary": "stepKey 与续步",
+      "modules": [
+        "movement",
+        "flow"
+      ],
+      "tasks": [
+        "TASK-13"
+      ],
+      "fixture": "tests/rules_v1/domain/test_match.py"
+    },
+    {
+      "id": "R3-07",
+      "summary": "公开阶段信息一致",
+      "modules": [
+        "compiler",
+        "projection",
+        "input"
+      ],
+      "tasks": [
+        "TASK-06",
+        "TASK-14"
+      ],
+      "fixture": "tests/rules_v1/runtime/test_l0.py"
+    },
+    {
+      "id": "R3-08",
+      "summary": "初始化与入口先后",
+      "modules": [
+        "startup",
+        "application"
+      ],
+      "tasks": [
+        "TASK-06",
+        "TASK-11"
+      ],
+      "fixture": "tests/rules_v1/runtime/test_l0.py"
+    },
+    {
+      "id": "R3-09",
+      "summary": "接管、必需项门及恢复",
+      "modules": [
+        "termination",
+        "application"
+      ],
+      "tasks": [
+        "TASK-11"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "R3-10",
+      "summary": "视图代次和稳定解析",
+      "modules": [
+        "input",
+        "projection"
+      ],
+      "tasks": [
+        "TASK-14"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "R3-11",
+      "summary": "无截止缺员和目标归零出口",
+      "modules": [
+        "input",
+        "flow"
+      ],
+      "tasks": [
+        "TASK-14"
+      ],
+      "fixture": null
+    },
+    {
+      "id": "R3-12",
+      "summary": "周期和玩家归属、集合原子占额",
+      "modules": [
+        "competition",
+        "quota"
+      ],
+      "tasks": [
+        "TASK-10"
+      ],
+      "fixture": "tests/rules_v1/runtime/test_competition.py"
+    },
+    {
+      "id": "R3-13",
+      "summary": "完整集合与预算",
+      "modules": [
+        "query",
+        "compiler",
+        "domain"
+      ],
+      "tasks": [
+        "TASK-04",
+        "TASK-14"
+      ],
+      "fixture": "tests/rules_v1/query/test_query.py"
+    },
+    {
+      "id": "R3-14",
+      "summary": "玩家选择与比较依据版本",
+      "modules": [
+        "pattern query",
+        "flow",
+        "input"
+      ],
+      "tasks": [
+        "TASK-14"
+      ],
+      "fixture": null
+    }
+  ]
+}

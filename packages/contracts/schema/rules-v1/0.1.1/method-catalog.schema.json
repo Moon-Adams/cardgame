@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.1/method-catalog.schema.json",
+  "title": "S03 对象方法目录（MethodSpec / MethodBinding）",
+  "$comment": "写集记录实际所有者和字段路径；59 项规范操作展开为 56 对象方法 + 2 查询配置 + 1 组合配置，295 项基础义务在 trace-matrix 分区。",
+  "$defs": {
+    "FieldPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ownerRef",
+        "path"
+      ],
+      "properties": {
+        "ownerRef": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "MethodSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "methodId",
+        "version",
+        "receiverType",
+        "parameters",
+        "returnType"
+      ],
+      "properties": {
+        "methodId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiverType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "array"
+        },
+        "returnType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readPhase": {
+          "type": "string"
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "directWrites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPath"
+          }
+        },
+        "delegatedCalls": {
+          "type": "array"
+        },
+        "runtimeWrites": {
+          "type": "array"
+        },
+        "facts": {
+          "type": "array"
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowedSegments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "presentation": {
+          "type": "object"
+        }
+      }
+    },
+    "MethodBinding": {
+      "$comment": "方法实例绑定：实际接收对象、参数与段。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiverBinding",
+        "methodId",
+        "argumentBindings",
+        "segment"
+      ],
+      "properties": {
+        "receiverBinding": {
+          "$ref": "https://cardgame.local/rules-v1/0.1.1/identity.schema.json#/$defs/ObjectRef"
+        },
+        "methodId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "argumentBindings": {
+          "type": "array"
+        },
+        "segment": {
+          "type": "string"
+        }
+      }
+    },
+    "MethodCatalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "version",
+        "methods",
+        "queryConfigs",
+        "composeConfigs"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "enum": [
+            "0.1.0",
+            "0.1.1"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MethodSpec"
+          }
+        },
+        "queryConfigs": {
+          "type": "array"
+        },
+        "composeConfigs": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

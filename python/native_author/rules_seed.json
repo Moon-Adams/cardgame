@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "0.1.0",
+  "semanticVersion": "1.0.0",
+  "packageId": "pkg-demo",
+  "revision": 0,
+  "metadata": {"name": "L0 样例"},
+  "definitions": [
+    {"kind": "region", "id": "hand", "name": "手牌"},
+    {"kind": "region", "id": "discard", "name": "公开区"}
+  ]
+}

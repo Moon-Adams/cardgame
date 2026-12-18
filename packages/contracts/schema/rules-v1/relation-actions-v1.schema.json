@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cardgame:relation-actions:1",
+  "title": "initialSetup.relationActions",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "relation-actions/1"
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "region",
+            "material"
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "instanceId"
+      ],
+      "additionalProperties": false
+    },
+    "O.OWNER": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      },
+      "required": [
+        "target",
+        "owner"
+      ],
+      "additionalProperties": false
+    },
+    "O.CONTROL": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "controllers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "target",
+        "controllers"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

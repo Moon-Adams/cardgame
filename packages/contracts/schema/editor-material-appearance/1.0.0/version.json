@@ -1,0 +1,15 @@
+{
+  "version": "1.0.0",
+  "status": "design_published",
+  "frozen": true,
+  "implemented": false,
+  "verified": false,
+  "decision": "EC-MATERIAL-APPEARANCE-20261124-v1",
+  "scope": "39物料定义牌面与40布局引用；作者配置设计，实例形态/朝向/授权投影另行接入",
+  "schemas": [
+    "appearance.schema.json",
+    "layout-reference.schema.json"
+  ],
+  "fixtures": "fixtures.json",
+  "validation_scope": "JSON Schema语法及15个结构用例；命名唯一/目标存在/资产内容/真实操作尚待消费者实现和独立验收"
+}

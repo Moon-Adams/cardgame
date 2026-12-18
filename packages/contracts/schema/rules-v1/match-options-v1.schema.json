@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/match-options-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "match-options/1"
+    },
+    "playerCount": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "integer"
+              },
+              "filledBy": {
+                "enum": [
+                  "host",
+                  "author"
+                ]
+              },
+              "default": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "filledBy"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "boolean"
+              },
+              "filledBy": {
+                "enum": [
+                  "host",
+                  "author"
+                ]
+              },
+              "default": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "filledBy"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "string"
+              },
+              "filledBy": {
+                "enum": [
+                  "host",
+                  "author"
+                ]
+              },
+              "default": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "filledBy"
+            ]
+          }
+        ],
+        "if": {
+          "properties": {
+            "filledBy": {
+              "const": "author"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "default"
+          ]
+        }
+      }
+    },
+    "regions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "ordered": {
+            "type": "boolean"
+          },
+          "memberKinds": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "card",
+                "map",
+                "pawn",
+                "site_piece",
+                "die",
+                "marker",
+                "resource"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "balanceKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "stockKinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "uniqueItems": true
+          },
+          "visibility": {
+            "type": "object",
+            "properties": {
+              "existence": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              },
+              "identity": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              },
+              "front": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              },
+              "back": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              },
+              "count": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              },
+              "order": {
+                "enum": [
+                  "public",
+                  "owner",
+                  "controllers",
+                  "hidden"
+                ]
+              }
+            },
+            "additionalProperties": false,
+            "required": []
+          },
+          "balanceCaps": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "stockCaps": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "combinedCapacity": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "members": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "balances": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "stocks": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "limit"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "members"
+                ]
+              },
+              {
+                "required": [
+                  "balances"
+                ],
+                "properties": {
+                  "balances": {
+                    "minProperties": 1
+                  }
+                }
+              },
+              {
+                "required": [
+                  "stocks"
+                ],
+                "properties": {
+                  "stocks": {
+                    "minProperties": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ]
+}

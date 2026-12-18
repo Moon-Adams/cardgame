@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.2/identity.schema.json",
+  "title": "S01 身份引用（DefinitionRef / ObjectRef / LocationRef / HostRef / SlotRef / SourceRef）",
+  "$comment": "首版骨架。同局引用、引用类型不匹配、结束/重入身份等跨引用语义由 compiler/runtime 校验（TASK-05/06），本文件只核验形状、类型、必填与局部枚举。",
+  "$defs": {
+    "objectKind": {
+      "$comment": "R4 主要对象与物料的运行实例 kind；location 用 LocationRef 单独表达，不在此枚举。",
+      "enum": [
+        "match",
+        "player",
+        "region",
+        "flow",
+        "real_state",
+        "card",
+        "map",
+        "pawn",
+        "site_piece",
+        "die",
+        "marker",
+        "resource"
+      ]
+    },
+    "definitionKind": {
+      "$comment": "作者包内可被 DefinitionRef 引用的定义种类；capability 的细分（field/timer/register）在 TASK-02 方法目录展开。",
+      "enum": [
+        "player",
+        "region",
+        "material",
+        "capability",
+        "flow",
+        "real_state",
+        "event",
+        "invocation",
+        "query",
+        "pattern",
+        "asset",
+        "result_view"
+      ]
+    },
+    "DefinitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "definitionId"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/definitionKind"
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ObjectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/objectKind"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "LocationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapRef",
+        "locationId"
+      ],
+      "properties": {
+        "mapRef": {
+          "$comment": "MapRef：LocationRef 的地图引用必须为 kind=map，不允许其他对象充当地图。",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matchId",
+            "kind",
+            "instanceId"
+          ],
+          "properties": {
+            "matchId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "const": "map"
+            },
+            "instanceId": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "locationId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HostRef": {
+      "$comment": "允许挂靠能力的运行对象引用联合；地点用途能力挂靠 map 并引用 LocationRef 作为服务内容。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/objectKind"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "SlotRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostRef",
+        "localId"
+      ],
+      "properties": {
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "localId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "TimerSlotRef": {
+      "$comment": "计时启动身份加 generation。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostRef",
+        "localId",
+        "generation"
+      ],
+      "properties": {
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "localId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "RegisterSlotRef": {
+      "$comment": "寄存分配身份加 allocationId；同定义重新创建使用新 allocationId。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostRef",
+        "localId",
+        "allocationId"
+      ],
+      "properties": {
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "localId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allocationId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "SourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definitionId"
+      ],
+      "properties": {
+        "definitionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fieldPath": {
+          "type": "string"
+        },
+        "nodePath": {
+          "type": "string",
+          "$comment": "可选编辑节点位置"
+        }
+      }
+    }
+  }
+}

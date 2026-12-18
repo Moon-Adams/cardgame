@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.3/presentation.schema.json",
+  "title": "S07 桌面布局与资产（Presentation / Element / Asset）",
+  "$comment": "布局坐标单位和缩放规则在 TASK-09 固定；拖拽和表单使用同一数据源。",
+  "$defs": {
+    "Element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "width",
+        "height",
+        "zIndex"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding": {
+          "type": "object"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "height": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "zIndex": {
+          "type": "integer"
+        },
+        "style": {
+          "type": "object"
+        }
+      }
+    },
+    "Asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetId",
+        "mediaType",
+        "contentDigest",
+        "packagePath"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mediaType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contentDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packagePath": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "Presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canvas",
+        "elements"
+      ],
+      "properties": {
+        "canvas": {
+          "type": "object"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Element"
+          }
+        },
+        "actorVisibility": {
+          "type": "array"
+        },
+        "objectBindings": {
+          "type": "array"
+        },
+        "resultBindings": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

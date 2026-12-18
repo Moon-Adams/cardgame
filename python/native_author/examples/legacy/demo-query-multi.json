@@ -1,0 +1,144 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.0",
+    "semanticVersion": "0.2.0",
+    "packageId": "demo-query-multi",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "real_state",
+        "id": "game",
+        "fields": [
+          "pc"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s1",
+          "s2",
+          "s3"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "qA",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "threshold",
+              "kind": "constant",
+              "type": {
+                "type": "integer"
+              },
+              "literal": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "id": "pcv",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "game",
+              "readField": "pc"
+            },
+            {
+              "id": "cmp",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "ge",
+              "args": [
+                {
+                  "param": "a",
+                  "from": "pcv"
+                },
+                {
+                  "param": "b",
+                  "from": "threshold"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "e",
+              "flow": "main",
+              "state": "s1",
+              "condition": "cmp",
+              "target": "s2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "qB",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "threshold",
+              "kind": "constant",
+              "type": {
+                "type": "integer"
+              },
+              "literal": {
+                "type": "integer",
+                "value": 5
+              }
+            },
+            {
+              "id": "pcv",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "game",
+              "readField": "pc"
+            },
+            {
+              "id": "cmp",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "ge",
+              "args": [
+                {
+                  "param": "a",
+                  "from": "pcv"
+                },
+                {
+                  "param": "b",
+                  "from": "threshold"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "e",
+              "flow": "main",
+              "state": "s2",
+              "condition": "cmp",
+              "target": "s3"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [],
+    "invocations": []
+  },
+  "materialImports": []
+}

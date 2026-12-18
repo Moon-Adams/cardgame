@@ -1,0 +1,58 @@
+{
+  "format": "cardgame-material-package",
+  "formatVersion": "1.0.0",
+  "packageId": "native-assembly-material",
+  "revision": 0,
+  "materials": [
+    {
+      "id": "black",
+      "kind": "material",
+      "body": {
+        "cardAttributes": {
+          "berth": {
+            "type": "bounded_set",
+            "itemType": "ref",
+            "refKind": "location",
+            "maxCount": 3,
+            "default": [
+              {
+                "mapId": "boardB",
+                "locationId": "port"
+              }
+            ],
+            "nullable": true
+          },
+          "cost": {
+            "type": "integer",
+            "default": 3
+          },
+          "home": {
+            "type": "ref",
+            "refKind": "location",
+            "default": {
+              "mapId": "boardA",
+              "locationId": "port"
+            },
+            "nullable": true
+          },
+          "depot": {
+            "type": "ref",
+            "refKind": "location",
+            "default": {
+              "mapId": "boardB",
+              "locationId": "camp"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "assets": [],
+  "files": [],
+  "dependencies": {
+    "methods": [],
+    "markers": [],
+    "events": [],
+    "definitions": []
+  }
+}

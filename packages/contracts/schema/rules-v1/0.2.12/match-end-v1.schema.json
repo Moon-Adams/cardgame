@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cardgame:rules-v1:0.2.12:match-end-v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "reason": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "endInvocationId": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "onFailure": {
+              "enum": [
+                "retry",
+                "replace"
+              ]
+            },
+            "alternativeEventId": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "eventId",
+            "required",
+            "onFailure"
+          ]
+        }
+      },
+      "resultFields": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "properties": {
+            "playerId": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "field": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "playerId",
+            "field"
+          ]
+        }
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "reason",
+      "endInvocationId",
+      "steps",
+      "resultFields"
+    ]
+  }
+}

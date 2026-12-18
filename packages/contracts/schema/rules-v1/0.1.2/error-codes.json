@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "0.1.0",
+  "baseline": "RB-2026-11-19-R4",
+  "codes": [
+    {
+      "code": "SCHEMA-001",
+      "layer": "schema",
+      "severity": "error",
+      "publicReason": "输入形状无效",
+      "note": "缺字段/未知字段/非法类型/非法枚举"
+    },
+    {
+      "code": "SCHEMA-002",
+      "layer": "schema",
+      "severity": "error",
+      "publicReason": "不支持版本",
+      "note": "schemaVersion 不在已发布集合"
+    },
+    {
+      "code": "COMPILE-001",
+      "layer": "compiler",
+      "severity": "error",
+      "publicReason": "引用无法解析",
+      "note": "definitionId/instanceId 未定义"
+    },
+    {
+      "code": "COMPILE-002",
+      "layer": "compiler",
+      "severity": "error",
+      "publicReason": "接收对象不合法",
+      "note": "receiver 类型不匹配方法目录"
+    },
+    {
+      "code": "COMPILE-003",
+      "layer": "compiler",
+      "severity": "error",
+      "publicReason": "跨局引用",
+      "note": "引用与本局 matchId 不一致"
+    },
+    {
+      "code": "COMPILE-004",
+      "layer": "compiler",
+      "severity": "error",
+      "publicReason": "方法展开不终止",
+      "note": "委托/组合展开超过预算"
+    },
+    {
+      "code": "RUNTIME-001",
+      "layer": "runtime",
+      "severity": "error",
+      "publicReason": "请求冲突",
+      "note": "同请求改内容"
+    },
+    {
+      "code": "RUNTIME-002",
+      "layer": "runtime",
+      "severity": "error",
+      "publicReason": "版本冲突",
+      "note": "expectedRevision 与当前不一致"
+    },
+    {
+      "code": "RUNTIME-003",
+      "layer": "runtime",
+      "severity": "error",
+      "publicReason": "资格不足",
+      "note": "玩家/额度/前提不满足"
+    },
+    {
+      "code": "RUNTIME-004",
+      "layer": "runtime",
+      "severity": "error",
+      "publicReason": "预算暂停",
+      "note": "自动链/查询预算耗尽，保存待办可恢复"
+    },
+    {
+      "code": "BUSINESS-001",
+      "layer": "business",
+      "severity": "error",
+      "publicReason": "业务失败",
+      "note": "净容量/数量/唯一性等前提失败，保留前态"
+    },
+    {
+      "code": "BUSINESS-002",
+      "layer": "business",
+      "severity": "warning",
+      "publicReason": "同级冲突抽签",
+      "note": "冲突同级按记录化随机裁决"
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.9",
+    "semanticVersion": "0.2.9",
+    "packageId": "c264-local",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "material",
+        "id": "route",
+        "body": {
+          "materialKind": "map",
+          "map": {
+            "locations": [
+              "start",
+              "port",
+              "camp",
+              "post",
+              "blankPost",
+              "harbor"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "material",
+        "id": "otherRoute",
+        "body": {
+          "materialKind": "map",
+          "map": {
+            "locations": [
+              "elsewhere"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "region",
+        "id": "table"
+      },
+      {
+        "kind": "region",
+        "id": "discard"
+      },
+      {
+        "kind": "material",
+        "id": "token",
+        "body": {
+          "materialKind": "pawn"
+        }
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "tie"
+        ]
+      }
+    ],
+    "initialSetup": {
+      "cards": [
+        {
+          "id": "left",
+          "definitionId": "black"
+        },
+        {
+          "id": "right",
+          "definitionId": "black",
+          "values": {
+            "berth": [
+              {
+                "mapId": "boardB",
+                "locationId": "camp"
+              }
+            ],
+            "home": null
+          }
+        }
+      ],
+      "materials": [
+        {
+          "id": "boardA",
+          "definitionId": "route"
+        },
+        {
+          "id": "boardB",
+          "definitionId": "route"
+        },
+        {
+          "id": "boardC",
+          "definitionId": "otherRoute"
+        },
+        {
+          "id": "pawnA",
+          "definitionId": "token"
+        }
+      ],
+      "placements": [
+        {
+          "member": "pawnA",
+          "region": "table",
+          "facing": "face_down"
+        },
+        {
+          "member": "right",
+          "region": "discard",
+          "facing": "face_down"
+        },
+        {
+          "member": "left",
+          "region": "table",
+          "facing": "face_down"
+        }
+      ]
+    },
+    "events": [
+      {
+        "id": "qaFace",
+        "priority": 1,
+        "flowId": "main",
+        "binding": {
+          "state": "tie"
+        },
+        "control": {
+          "transition": "tie"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": [
+            "qaFaceOp"
+          ]
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "id": "qaFaceOp",
+        "flowId": "main",
+        "eventId": "qaFace",
+        "receiverBinding": {
+          "instanceId": "table",
+          "kind": "region"
+        },
+        "methodBinding": {
+          "methodId": "Z.FACE"
+        },
+        "parameters": [
+          {
+            "member": "pawnA"
+          },
+          {
+            "facing": "face_down"
+          }
+        ]
+      }
+    ]
+  },
+  "materialImports": [
+    {
+      "packageId": "native-assembly-material",
+      "revision": 0,
+      "materials": [
+        {
+          "id": "black",
+          "kind": "material",
+          "body": {
+            "cardAttributes": {
+              "berth": {
+                "type": "bounded_set",
+                "itemType": "ref",
+                "refKind": "location",
+                "maxCount": 3,
+                "default": [
+                  {
+                    "mapId": "boardB",
+                    "locationId": "port"
+                  }
+                ],
+                "nullable": true
+              },
+              "cost": {
+                "type": "integer",
+                "default": 3
+              },
+              "home": {
+                "type": "ref",
+                "refKind": "location",
+                "default": {
+                  "mapId": "boardA",
+                  "locationId": "port"
+                },
+                "nullable": true
+              },
+              "depot": {
+                "type": "ref",
+                "refKind": "location",
+                "default": {
+                  "mapId": "boardB",
+                  "locationId": "camp"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "assets": [],
+      "files": [],
+      "dependencies": {
+        "methods": [],
+        "markers": [],
+        "events": [],
+        "definitions": []
+      },
+      "importId": "7a52fee5-c724-433e-b33e-925aebf17ecd",
+      "contentDigest": "sha256:26bb6c1fb5307d35f4a316fce26287a80e2d6c53a9f1cb4c36f8ea6a21557c8c"
+    }
+  ]
+}

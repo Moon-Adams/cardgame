@@ -1,0 +1,1640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/hand-score-v1.schema.json",
+  "title": "Cardgame LG1 hand-score/1 for 0.2.12",
+  "$comment": "AuthorHandScore, CompiledHandScore, QueryInput, QueryOutput, ScoreSourceInput and ScoreSource are the named entry points.",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Int": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "Counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Digest": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/Digest"
+    },
+    "CardRef": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/CardRef"
+    },
+    "DictionaryRef": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/DictionaryRef"
+    },
+    "VersionedDictionaryRef": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/VersionedDictionaryRef"
+    },
+    "ExplanationRef": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/ExplanationRef"
+    },
+    "LiveBasis": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/LiveBasis"
+    },
+    "FieldValue": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/pattern-dictionary-v1.schema.json#/$defs/FieldValue"
+    },
+    "FactValue": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/FieldValue"
+        }
+      ]
+    },
+    "PlayerRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "player"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "FlowRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "flow"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "StateRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "kind": {
+          "const": "real_state"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "Budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enumeration",
+        "scoring"
+      ],
+      "properties": {
+        "enumeration": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "scoring": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      }
+    },
+    "FactBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "port"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "boolean",
+            "text",
+            "integer"
+          ]
+        },
+        "port": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "GroupRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "size"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "fixedTag": {
+          "$ref": "#/$defs/Id"
+        },
+        "equalFields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true
+        },
+        "distinctFields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true
+        },
+        "allowed": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 256,
+            "items": {
+              "$ref": "#/$defs/FieldValue"
+            },
+            "uniqueItems": true
+          }
+        },
+        "sequence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "step"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Id"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 64
+            }
+          }
+        }
+      }
+    },
+    "Layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "groups"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "Predicate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "layout"
+            },
+            "id": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleId",
+            "min",
+            "max"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group_count"
+            },
+            "roleId": {
+              "$ref": "#/$defs/Id"
+            },
+            "min": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "winning_group"
+            },
+            "roleId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "sourceKind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "winning_source"
+            },
+            "sourceKind": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factId",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "fact_equals"
+            },
+            "factId": {
+              "$ref": "#/$defs/Id"
+            },
+            "value": {
+              "$ref": "#/$defs/FactValue"
+            }
+          }
+        }
+      ]
+    },
+    "Term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tagId",
+        "unit",
+        "value",
+        "when"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "tagId": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Int"
+        },
+        "when": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Predicate"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "Eligibility": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "always"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "tags"
+          ],
+          "properties": {
+            "mode": {
+              "const": "any_tag"
+            },
+            "tags": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "Formula": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "unit",
+            "value"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "constant"
+            },
+            "unit": {
+              "$ref": "#/$defs/Id"
+            },
+            "value": {
+              "$ref": "#/$defs/Int"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "termId"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "term"
+            },
+            "termId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "inputs"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "sum"
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "input",
+            "factor"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "scale"
+            },
+            "input": {
+              "$ref": "#/$defs/Id"
+            },
+            "factor": {
+              "$ref": "#/$defs/Int"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "input",
+            "step",
+            "mode"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "round"
+            },
+            "input": {
+              "$ref": "#/$defs/Id"
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "mode": {
+              "enum": [
+                "floor",
+                "ceil",
+                "nearest_ties_away"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "op",
+            "input",
+            "unit",
+            "tiers"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Id"
+            },
+            "op": {
+              "const": "tier"
+            },
+            "input": {
+              "$ref": "#/$defs/Id"
+            },
+            "unit": {
+              "$ref": "#/$defs/Id"
+            },
+            "tiers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "value"
+                ],
+                "properties": {
+                  "min": {
+                    "$ref": "#/$defs/Int"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/Int"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "OutputPort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nodeId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "AuthorHandScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "ruleVersion",
+        "dictionary",
+        "winningFactPort",
+        "factBindings",
+        "roles",
+        "layouts",
+        "terms",
+        "eligibility",
+        "formulas",
+        "outputs",
+        "maxWork"
+      ],
+      "properties": {
+        "kind": {
+          "const": "hand-score/1"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "ruleVersion": {
+          "$ref": "#/$defs/Id"
+        },
+        "dictionary": {
+          "$ref": "#/$defs/DictionaryRef"
+        },
+        "winningFactPort": {
+          "$ref": "#/$defs/Id"
+        },
+        "factBindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/FactBinding"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/GroupRole"
+          }
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Layout"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Term"
+          }
+        },
+        "eligibility": {
+          "$ref": "#/$defs/Eligibility"
+        },
+        "formulas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/Formula"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/OutputPort"
+          }
+        },
+        "maxWork": {
+          "$ref": "#/$defs/Budget"
+        }
+      }
+    },
+    "CompiledHandScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "ruleVersion",
+        "dictionary",
+        "winningFactPort",
+        "factBindings",
+        "roles",
+        "layouts",
+        "terms",
+        "eligibility",
+        "formulas",
+        "outputs",
+        "maxWork",
+        "planDigest",
+        "sourcePath",
+        "readFields",
+        "outputUnits"
+      ],
+      "properties": {
+        "kind": {
+          "const": "hand-score/1"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "ruleVersion": {
+          "$ref": "#/$defs/Id"
+        },
+        "dictionary": {
+          "$ref": "#/$defs/VersionedDictionaryRef"
+        },
+        "winningFactPort": {
+          "$ref": "#/$defs/Id"
+        },
+        "factBindings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/FactBinding"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/GroupRole"
+          }
+        },
+        "layouts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Layout"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Term"
+          }
+        },
+        "eligibility": {
+          "$ref": "#/$defs/Eligibility"
+        },
+        "formulas": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/Formula"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/OutputPort"
+          }
+        },
+        "maxWork": {
+          "$ref": "#/$defs/Budget"
+        },
+        "planDigest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "sourcePath": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "readFields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "uniqueItems": true
+        },
+        "outputUnits": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "RuleRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "version": {
+          "$ref": "#/$defs/Id"
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "Pointer": {
+      "type": "string",
+      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+    },
+    "FrozenCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "definitionId",
+        "positionEvidenceId",
+        "fields"
+      ],
+      "properties": {
+        "card": {
+          "$ref": "#/$defs/CardRef"
+        },
+        "definitionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "positionEvidenceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldValue"
+          }
+        }
+      }
+    },
+    "FixedGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tag",
+        "recordId",
+        "members"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "tag": {
+          "$ref": "#/$defs/Id"
+        },
+        "recordId": {
+          "$ref": "#/$defs/Id"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/CardRef"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "WinningFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "player",
+        "card",
+        "source",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "player": {
+          "$ref": "#/$defs/PlayerRef"
+        },
+        "card": {
+          "$ref": "#/$defs/CardRef"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "recordId",
+            "actor"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/$defs/Id"
+            },
+            "recordId": {
+              "$ref": "#/$defs/Id"
+            },
+            "actor": {
+              "$ref": "#/$defs/PlayerRef"
+            }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "flow",
+            "realState",
+            "recordId"
+          ],
+          "properties": {
+            "flow": {
+              "$ref": "#/$defs/FlowRef"
+            },
+            "realState": {
+              "$ref": "#/$defs/StateRef"
+            },
+            "recordId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        }
+      }
+    },
+    "FrozenSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "basis",
+        "cards",
+        "fixedGroups",
+        "winning",
+        "facts"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "basis": {
+          "$ref": "#/$defs/LiveBasis"
+        },
+        "cards": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/FrozenCard"
+          }
+        },
+        "fixedGroups": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/FixedGroup"
+          }
+        },
+        "winning": {
+          "$ref": "#/$defs/WinningFact"
+        },
+        "facts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Id"
+          },
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "recordId"
+            ],
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/FactValue"
+              },
+              "recordId": {
+                "$ref": "#/$defs/Id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "EvaluateInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "rule",
+        "dictionary",
+        "snapshot",
+        "budget"
+      ],
+      "properties": {
+        "mode": {
+          "const": "evaluate"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleRef"
+        },
+        "dictionary": {
+          "$ref": "#/$defs/VersionedDictionaryRef"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/FrozenSnapshot"
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget"
+        }
+      }
+    },
+    "QueryInput": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/EvaluateInput"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "matchId",
+            "recordId"
+          ],
+          "properties": {
+            "mode": {
+              "const": "history"
+            },
+            "matchId": {
+              "$ref": "#/$defs/Id"
+            },
+            "recordId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        }
+      ]
+    },
+    "CandidateGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roleId",
+        "members"
+      ],
+      "properties": {
+        "roleId": {
+          "$ref": "#/$defs/Id"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/CardRef"
+          },
+          "uniqueItems": true
+        },
+        "fixedGroupId": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    },
+    "TraceRead": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "layoutId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "layout"
+            },
+            "layoutId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "roleId",
+            "groupIndexes"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group_count"
+            },
+            "roleId": {
+              "$ref": "#/$defs/Id"
+            },
+            "groupIndexes": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 64,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "groupIndex",
+            "factId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "winning_group"
+            },
+            "groupIndex": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 63
+            },
+            "factId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "recordId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "winning_source"
+            },
+            "recordId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factId",
+            "recordId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "fact_equals"
+            },
+            "factId": {
+              "$ref": "#/$defs/Id"
+            },
+            "recordId": {
+              "$ref": "#/$defs/Id"
+            }
+          }
+        }
+      ]
+    },
+    "AppliedTerm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "termId",
+        "tagId",
+        "unit",
+        "value",
+        "reads"
+      ],
+      "properties": {
+        "termId": {
+          "$ref": "#/$defs/Id"
+        },
+        "tagId": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Int"
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/TraceRead"
+          }
+        }
+      }
+    },
+    "FormulaValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "nodeId": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Int"
+        }
+      }
+    },
+    "NamedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "nodeId",
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Int"
+        }
+      }
+    },
+    "Candidate": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "layoutId",
+            "groups",
+            "tags",
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/ExplanationRef"
+            },
+            "layoutId": {
+              "$ref": "#/$defs/Id"
+            },
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/CandidateGroup"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "ineligible"
+            },
+            "reason": {
+              "const": "missing_required_tag"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "layoutId",
+            "groups",
+            "tags",
+            "status",
+            "terms",
+            "formulaValues",
+            "outputs"
+          ],
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/ExplanationRef"
+            },
+            "layoutId": {
+              "$ref": "#/$defs/Id"
+            },
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/CandidateGroup"
+              }
+            },
+            "tags": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Id"
+              },
+              "uniqueItems": true
+            },
+            "status": {
+              "const": "scored"
+            },
+            "terms": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/AppliedTerm"
+              }
+            },
+            "formulaValues": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/FormulaValue"
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/NamedValue"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EvaluationRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "scopeId",
+        "rule",
+        "dictionary",
+        "snapshot",
+        "budget",
+        "used"
+      ],
+      "properties": {
+        "kind": {
+          "const": "hand-score-record/1"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "scopeId": {
+          "$ref": "#/$defs/Id"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleRef"
+        },
+        "dictionary": {
+          "$ref": "#/$defs/VersionedDictionaryRef"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/FrozenSnapshot"
+        },
+        "budget": {
+          "$ref": "#/$defs/Budget"
+        },
+        "used": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enumeration",
+            "scoring"
+          ],
+          "properties": {
+            "enumeration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "scoring": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          }
+        }
+      }
+    },
+    "QueryResult": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "record",
+            "candidates"
+          ],
+          "properties": {
+            "status": {
+              "const": "no_match"
+            },
+            "record": {
+              "$ref": "#/$defs/EvaluationRecord"
+            },
+            "candidates": {
+              "type": "array",
+              "maxItems": 0
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "record",
+            "candidates"
+          ],
+          "properties": {
+            "status": {
+              "const": "resolved"
+            },
+            "record": {
+              "$ref": "#/$defs/EvaluationRecord"
+            },
+            "candidates": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100000,
+              "items": {
+                "$ref": "#/$defs/Candidate"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "QueryError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "code",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "status": {
+          "const": "error"
+        },
+        "code": {
+          "enum": [
+            "HAND-SCORE-INVALID-CONFIG",
+            "HAND-SCORE-INVALID-INPUT",
+            "HAND-SCORE-UNAVAILABLE",
+            "HAND-SCORE-DICTIONARY-STALE",
+            "HAND-SCORE-RULE-STALE",
+            "HAND-SCORE-BASIS-STALE",
+            "HAND-SCORE-BUDGET-EXCEEDED",
+            "HAND-SCORE-ARITHMETIC",
+            "HAND-SCORE-NOT-A-CANDIDATE",
+            "HAND-SCORE-UNIT-MISMATCH",
+            "HAND-SCORE-INELIGIBLE"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/Pointer"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "QueryOutput": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/QueryResult"
+        },
+        {
+          "$ref": "#/$defs/QueryError"
+        }
+      ]
+    },
+    "ScoreSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "recordId",
+        "explanation",
+        "output",
+        "player",
+        "roundId",
+        "readId",
+        "unit",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "hand-score-source/1"
+        },
+        "recordId": {
+          "$ref": "#/$defs/Id"
+        },
+        "explanation": {
+          "$ref": "#/$defs/ExplanationRef"
+        },
+        "output": {
+          "$ref": "#/$defs/Id"
+        },
+        "player": {
+          "$ref": "#/$defs/PlayerRef"
+        },
+        "roundId": {
+          "$ref": "#/$defs/Id"
+        },
+        "readId": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        },
+        "value": {
+          "$ref": "#/$defs/Int"
+        }
+      }
+    },
+    "ScoreSourceInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "roundId",
+        "recordId",
+        "explanation",
+        "output",
+        "unit"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "roundId": {
+          "$ref": "#/$defs/Id"
+        },
+        "recordId": {
+          "$ref": "#/$defs/Id"
+        },
+        "explanation": {
+          "$ref": "#/$defs/ExplanationRef"
+        },
+        "output": {
+          "$ref": "#/$defs/Id"
+        },
+        "unit": {
+          "$ref": "#/$defs/Id"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "result-view-binding-v1",
+  "status": "frozen-for-implementation",
+  "authorPath": "resultViews[]",
+  "kind": "compareResult",
+  "maxMatchingEntries": 1,
+  "recordSource": "last committed match-end-binding-v1 result",
+  "sources": [
+    "exit",
+    "sourceEventId",
+    "lifecycle",
+    "score"
+  ],
+  "scoreSelector": "regionId in declared scoring regions; read result.scores[regionId]",
+  "visibleTo": "public or one declared player ID; author preview sees all configured rows and sourceEventId",
+  "ordering": "fields array order; zero is a value",
+  "example": {
+    "kind": "compareResult",
+    "fields": [
+      {
+        "source": "exit",
+        "visibleTo": "public"
+      },
+      {
+        "source": "score",
+        "regionId": "tableA",
+        "visibleTo": "p1"
+      },
+      {
+        "source": "score",
+        "regionId": "tableB",
+        "visibleTo": "p2"
+      }
+    ]
+  }
+}

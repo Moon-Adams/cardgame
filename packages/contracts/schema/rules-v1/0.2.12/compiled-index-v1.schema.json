@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/compiled-index-v1.schema.json",
+  "title": "E04a-接口 actionExpansionIndex",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "payment": {
+        "type": "array",
+        "maxItems": 128,
+        "items": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/leaf"
+            },
+            {
+              "properties": {
+                "segment": {
+                  "const": "payment"
+                },
+                "terminal": {
+                  "const": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "result": {
+        "type": "array",
+        "maxItems": 128,
+        "items": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/leaf"
+            },
+            {
+              "properties": {
+                "segment": {
+                  "const": "result"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "qualifications": {
+        "type": "array",
+        "maxItems": 256,
+        "items": {
+          "$ref": "#/$defs/qualification"
+        }
+      }
+    },
+    "required": [
+      "payment",
+      "result",
+      "qualifications"
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "leaf": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "segment": {
+          "enum": [
+            "payment",
+            "result"
+          ]
+        },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+          }
+        },
+        "methodId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$",
+          "not": {
+            "enum": [
+              "T.SPECIAL",
+              "C.COMPOSE"
+            ]
+          }
+        },
+        "receiver": {
+          "$ref": "#/$defs/source"
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "terminal": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "eventId",
+        "segment",
+        "path",
+        "methodId",
+        "receiver",
+        "arguments",
+        "terminal"
+      ],
+      "additionalProperties": false
+    },
+    "qualification": {
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "segment": {
+          "enum": [
+            "payment",
+            "result"
+          ]
+        },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+          }
+        },
+        "actionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "ownerDefinitionId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+        },
+        "receiver": {
+          "$ref": "#/$defs/source"
+        }
+      },
+      "required": [
+        "eventId",
+        "segment",
+        "path",
+        "actionId",
+        "ownerDefinitionId",
+        "receiver"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://cardgame.local/rules-v1/0.2.12/action-expansion-v1.schema.json#/$defs/source"
+            },
+            {
+              "properties": {
+                "source": {
+                  "enum": [
+                    "literal",
+                    "actor",
+                    "lockedInput",
+                    "query"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "stepResult"
+            },
+            "path": {
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+              },
+              "type": "array",
+              "maxItems": 9
+            },
+            "output": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+            }
+          },
+          "required": [
+            "source",
+            "path",
+            "output"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  }
+}

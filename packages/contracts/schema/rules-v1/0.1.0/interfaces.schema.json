@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.0/interfaces.schema.json",
+  "title": "I1—I6 联动契约（接口输入输出形状）",
+  "$comment": "编译→接纳→方法→裁决→提交→投影的实际链路；本地服务路径在 TASK-06 固定。",
+
+  "$defs": {
+    "I1Compile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["authorPackage", "methodCatalog", "capabilityProfile"],
+          "properties": {
+            "authorPackage": { "type": "object" },
+            "methodCatalog": { "type": "object" },
+            "capabilityProfile": { "type": "object" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "compiledPackage": { "type": "object" },
+            "diagnostics": { "type": "array" }
+          }
+        }
+      }
+    },
+    "I2Accept": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["principal", "invocationRequest"],
+          "properties": {
+            "principal": { "type": "object" },
+            "invocationRequest": { "type": "object" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["inputReceipt"],
+          "properties": { "inputReceipt": { "type": "object" } }
+        }
+      }
+    },
+    "I3Method": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["receiverRef", "methodId", "typedArgs", "planContext"],
+          "properties": {
+            "receiverRef": { "type": "object" },
+            "methodId": { "type": "string" },
+            "typedArgs": { "type": "array" },
+            "planContext": { "type": "object" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "methodOutcome": { "type": "object" },
+            "businessFailure": { "type": "object" },
+            "executionError": { "type": "object" }
+          }
+        }
+      }
+    },
+    "I4Adjudicate": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["checkpointRecords", "snapshotRevision", "subscriptions", "quotas", "arbitrationRng"],
+          "properties": {
+            "checkpointRecords": { "type": "array" },
+            "snapshotRevision": { "type": "integer" },
+            "subscriptions": { "type": "array" },
+            "quotas": { "type": "object" },
+            "arbitrationRng": { "type": "object" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["competitionBatch"],
+          "properties": { "competitionBatch": { "type": "object" } }
+        }
+      }
+    },
+    "I5Commit": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["matchId", "expectedRevision", "occurrenceId", "segmentId", "attemptId", "segmentPlan"],
+          "properties": {
+            "matchId": { "type": "string" },
+            "expectedRevision": { "type": "integer" },
+            "occurrenceId": { "type": "string" },
+            "segmentId": { "type": "string" },
+            "attemptId": { "type": "string" },
+            "segmentPlan": { "type": "object" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["commitReceipt"],
+          "properties": { "commitReceipt": { "type": "object" } }
+        }
+      }
+    },
+    "I6Project": {
+      "type": "object",
+      "required": ["input", "output"],
+      "properties": {
+        "input": {
+          "type": "object",
+          "required": ["principal", "committedSnapshot", "authorizedRecords"],
+          "properties": {
+            "principal": { "type": "object" },
+            "committedSnapshot": { "type": "object" },
+            "authorizedRecords": { "type": "array" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "required": ["playerView"],
+          "properties": {
+            "playerView": { "type": "object" },
+            "allowedInvocations": { "type": "array" },
+            "publicRecords": { "type": "array" },
+            "viewGeneration": { "type": "integer" }
+          }
+        }
+      }
+    }
+  }
+}

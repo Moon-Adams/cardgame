@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardgame · 沙盒试玩</title>
+<style>
+:root{color-scheme:light dark;--bg:#edf4f4;--panel:white;--ink:#173537;--muted:#46666b;--line:#cadbdc;--accent:#046e62}
+@media(prefers-color-scheme:dark){:root{--bg:#142022;--panel:#1d3033;--ink:#edfaf8;--muted:#b1cece;--line:#456466;--accent:#147869}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Microsoft YaHei UI",sans-serif}
+main{max-width:58rem;margin:auto;padding:clamp(12px,4vw,40px)}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:1.6rem}button,details{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+button{padding:.5rem 1rem;cursor:pointer}button:disabled{opacity:.48;cursor:default}#expSandbox{background:var(--accent);color:white}
+details{margin:1rem 0;padding:1rem;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:bold}p{color:var(--muted)}li{padding:.4rem}
+</style>
+<main>
+<header><h1>沙盒试玩</h1><button id="returnToEditor">返回桌面编辑器</button></header>
+<p id="notice" role="status">点「开始试玩」载入桌面编辑器送来的开局。</p>
+<nav><button id="expSandbox">开始试玩</button><button id="expStep" disabled>下一步</button>
+<button id="expRun" disabled>执行到暂停</button><button id="expClose" disabled>结束试玩</button></nav>
+<details id="expStateBox" open><summary>桌面</summary><ul id="expStateRows"></ul></details>
+<details id="expTraceBox"><summary>本次行动</summary><ol id="expTraceRows"></ol></details>
+</main>
+<script type="module">
+const byId = id => document.getElementById(id);
+const notice = byId("notice");
+let session = null;
+function showRows(id, rows) {
+  byId(id).replaceChildren(...rows.map(text => {
+    const row = document.createElement("li");
+    row.textContent = text;
+    return row;
+  }));
+}
+function display(reply) {
+  const state = reply.regions || {};
+  const rows = Object.entries(state.regions || {}).map(([region, area]) =>
+    region + "　" + (area.members?.join("、") || "空"));
+  for (const [name, place] of Object.entries(state.placements || {})) {
+    const side = {face_up:"正面",face_down:"背面"}[place.facing];
+    rows.push(name + "　" + (place.region || "未放置") + (side ? " · " + side + " (" + place.facing + ")" : ""));
+  }
+  showRows("expStateRows", rows.length ? rows : ["当前没有摆放物件"]);
+  const actions = reply.trace || [];
+  showRows("expTraceRows", actions.map(row => [row.eventId, row.phase, row.segmentStatus].filter(Boolean).join(" · ")));
+  const count = reply.pending?.length ?? 0;
+  const failure = actions.find(row => row.error || /fail|abort|reject/.test(row.phase + " " + row.segmentStatus));
+  notice.textContent = failure ? "行动未完成，请在桌面编辑器的「运行调试」查看原因。" :
+    count ? "还有 " + count + " 项行动待执行。" : "已到本次试玩的最后一步。可重新开始，或返回桌面编辑器。";
+}
+async function request(operation, fields = {}) {
+  const data = operation === "open" ? fields : {sessionId:session.sessionId, commandId:crypto.randomUUID()};
+  const response = await fetch("/api/region-event-debug", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({operation, ...data})
+  });
+  const reply = await response.json();
+  if (!response.ok || !reply.ok) throw new Error(reply.message || reply.error || "请在桌面编辑器中检查开局。");
+  return reply;
+}
+async function close() {
+  if (session) await request("close");
+  session = null;
+  showRows("expStateRows", []);
+  showRows("expTraceRows", []);
+  notice.textContent = "试玩已结束。";
+}
+async function action(kind) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  try {
+    if (kind === "return") {
+      await close();
+      notice.textContent = "请关闭这个标签页，回到已打开的桌面编辑器。";
+      if (window.opener) window.close();
+    } else if (kind === "close") {
+      await close();
+    } else {
+      if (kind === "open") {
+        const response = await fetch("/api/sandbox-package", {cache:"no-store"});
+        if (!response.ok) throw new Error("请先在桌面编辑器中打开「试玩 → 沙盒试摆」。");
+        const doc = await response.json();
+        const entries = (doc.events || []).map(event => ({eventId:event.id}));
+        await close();
+        session = await request("open", {payload:{package:doc, planSource:"author", entries}});
+      } else {
+        session = await request(kind);
+      }
+      display(session);
+    }
+  } catch (error) {
+    notice.textContent = kind === "return" ? "请关闭此页，回到桌面编辑器。" : "试玩中断。请重新开始。 " + error.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+    byId("expSandbox").textContent = session ? "重新开始" : "开始试玩";
+    byId("expStep").disabled = byId("expRun").disabled = !session?.pending?.length;
+    byId("expClose").disabled = !session;
+  }
+}
+for (const [id, kind] of Object.entries({expSandbox:"open", expStep:"step", expRun:"run", expClose:"close", returnToEditor:"return"})) {
+  byId(id).onclick = () => action(kind);
+}
+</script>
+</html>

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/event-arguments-v1.schema.json",
+  "title": "0.2.12 事件范围与普通结果调用参数",
+  "$defs": {
+    "EventScope": {
+      "type": "object",
+      "properties": {
+        "subscriptionScope": {
+          "const": "match"
+        }
+      },
+      "dependentRequired": {
+        "subscriptionScope": [
+          "trigger"
+        ]
+      }
+    },
+    "Parameter": {
+      "type": "object",
+      "properties": {
+        "$source": {
+          "allOf": [
+            {
+              "$ref": "https://cardgame.local/rules-v1/0.2.12/action-expansion-v1.schema.json#/$defs/source"
+            },
+            {
+              "properties": {
+                "source": {
+                  "enum": [
+                    "actor",
+                    "lockedInput",
+                    "query",
+                    "stepResult"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "$source"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$comment": "EventScope 作用于 events[]，Parameter 用于 parameters 中动态绑定的值。省略范围表示原状态实例。允许 O.OWNER.owner ← actor，Z.FACE.member ← lockedInput，Z.TRANSFER.members ← query 或 stepResult.movedMembers。"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "match-end-binding-v1",
+  "status": "frozen-for-implementation",
+  "authorSchema": "0.2.11",
+  "methodId": "M.END",
+  "receiverBinding": {
+    "kind": "match",
+    "instanceId": "$match"
+  },
+  "lookup": "current session match_id",
+  "placement": "last resultInvocationIds entry of the owning event",
+  "parametersExample": [
+    {
+      "reason": "normal"
+    },
+    {
+      "source": "settle-win"
+    }
+  ],
+  "resultControl": "exclusive with control.transition in this event",
+  "failure": "reject before result publication; retain committed payment",
+  "lastResultFields": [
+    "exit",
+    "sourceEventId",
+    "scores",
+    "lifecycle"
+  ],
+  "example": "reports/codex/TASK-00-15/20261201-round298/settlement-example.json"
+}

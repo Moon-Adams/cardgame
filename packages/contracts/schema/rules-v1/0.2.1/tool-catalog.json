@@ -1,0 +1,202 @@
+{
+  "catalogVersion": "0.2.1",
+  "semanticsVersion": "0.2.1",
+  "note": "工具语义见 新规则书/编辑器能力/01-判定与查询工具.md。status 表示该工具是否**真正可按「配置 → 公开分派(predicates.evaluate) → 图求值(exit_eval)」运行**；evaluator 表示求值函数是否存在。未接入的工具（sum/if/present）保持 declared，配置可保存、结构可检查，但运行发布拒绝。竞争队列与 MatchRuntime 仍未接线，这属于 EC-04 第 2 条，不改变本目录对单图求值的标记。 all/any 的 params 为变长：可按**声明顺序**接多个布尔子条件（短路求值），也可接单个布尔集合（值集合形式）。 0.2.1 新增 consecutive_numeric（数值连续，两参必填）；未接齐运行端前保持 declared，不进入可执行菜单。",
+  "tools": {
+    "eq": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "ne": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "lt": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "le": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "gt": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "ge": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "contains": {
+      "params": [
+        "value",
+        "allowed"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "all": {
+      "params": [
+        "conditions"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2（有序子条件，按声明顺序短路）",
+      "evaluator": "implemented",
+      "variadic": true
+    },
+    "any": {
+      "params": [
+        "conditions"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2（有序子条件，按声明顺序短路）",
+      "evaluator": "implemented",
+      "variadic": true
+    },
+    "not": {
+      "params": [
+        "value"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2",
+      "evaluator": "implemented"
+    },
+    "all_equal": {
+      "params": [
+        "values"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "all_distinct": {
+      "params": [
+        "values"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "consecutive": {
+      "params": [
+        "values",
+        "order",
+        "step"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "count": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "sum": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "declared",
+      "doc": "01 §2.4",
+      "evaluator": "unimplemented"
+    },
+    "min": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "max": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "if": {
+      "params": [
+        "cond",
+        "then",
+        "else"
+      ],
+      "result": "bool",
+      "status": "declared",
+      "doc": "01 §2.2",
+      "evaluator": "unimplemented"
+    },
+    "present": {
+      "params": [
+        "ref",
+        "field"
+      ],
+      "result": "bool",
+      "status": "declared",
+      "doc": "01 §1",
+      "evaluator": "unimplemented"
+    },
+    "consecutive_numeric": {
+      "params": [
+        "values",
+        "step"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    }
+  }
+}

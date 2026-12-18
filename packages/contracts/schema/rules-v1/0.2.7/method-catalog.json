@@ -1,0 +1,2502 @@
+{
+  "schemaVersion": "0.2.7",
+  "version": "0.2.7",
+  "methods": [
+    {
+      "methodId": "M.INIT",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "packageRef",
+          "type": "packageRef"
+        },
+        {
+          "name": "players",
+          "type": "bounded_set<playerRef>"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "startup",
+      "allowedSegments": [
+        "startup"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "初始化"
+      }
+    },
+    {
+      "methodId": "M.START",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "startup",
+      "allowedSegments": [
+        "startup"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "开局"
+      }
+    },
+    {
+      "methodId": "M.SEAT",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "assignments",
+          "type": "map<playerRef,seat>"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "final_unique_seats"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "安排及交换席位"
+      }
+    },
+    {
+      "methodId": "M.ROUND",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "round",
+          "type": "integer"
+        },
+        {
+          "name": "settlement",
+          "type": "flowRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "轮次结算入口"
+      }
+    },
+    {
+      "methodId": "M.END",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "reason",
+          "type": "enum"
+        },
+        {
+          "name": "source",
+          "type": "eventRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "请求整局终结"
+      }
+    },
+    {
+      "methodId": "M.SEAL",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "terminal",
+      "allowedSegments": [
+        "terminal"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "required_items_complete"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "封存结果"
+      }
+    },
+    {
+      "methodId": "M.RECOVER",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "workItem",
+          "type": "workItemRef"
+        },
+        {
+          "name": "requestId",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "recovery",
+      "allowedSegments": [
+        "recovery"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "处置生命周期故障"
+      }
+    },
+    {
+      "methodId": "M.CREATE_T",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "definitionId",
+          "type": "string"
+        },
+        {
+          "name": "regionId",
+          "type": "string|null"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "new_identity",
+        "optional_placement"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "instance_index"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.INSERT"
+        }
+      ],
+      "presentation": {
+        "label": "创建登记物料"
+      }
+    },
+    {
+      "methodId": "M.CREATE_Z",
+      "version": "0.1.1",
+      "receiverType": "match",
+      "parameters": [
+        {
+          "name": "definitionId",
+          "type": "string"
+        },
+        {
+          "name": "capacities",
+          "type": "map"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "创建区域"
+      }
+    },
+    {
+      "methodId": "P.PARTICIPATE",
+      "version": "0.1.1",
+      "receiverType": "player",
+      "parameters": [
+        {
+          "name": "participation",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "改变参与状态"
+      }
+    },
+    {
+      "methodId": "O.OWNER",
+      "version": "0.1.1",
+      "receiverType": "material+region",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "objectRef"
+        },
+        {
+          "name": "owner",
+          "type": "playerRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declares_owner"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "目标对象归属修改"
+      }
+    },
+    {
+      "methodId": "O.CONTROL",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "objectRef"
+        },
+        {
+          "name": "controller",
+          "type": "playerRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declares_control",
+        "write_only_actual_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "目标对象控制修改"
+      }
+    },
+    {
+      "methodId": "Z.SELECT",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "filter",
+          "type": "expression"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "区域内容查询与成员选取"
+      }
+    },
+    {
+      "methodId": "Z.ADJUST",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "kind",
+          "type": "enum<balance,stock>"
+        },
+        {
+          "name": "key",
+          "type": "string"
+        },
+        {
+          "name": "delta",
+          "type": "integer"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "explicit_representation",
+        "typed_delta",
+        "final_capacity",
+        "quantity_range"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "balances"
+        },
+        {
+          "ownerRef": "region",
+          "path": "stocks"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "区域余额或库存本地增减"
+      }
+    },
+    {
+      "methodId": "Z.INSERT",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "member",
+          "type": "objectRef"
+        },
+        {
+          "name": "facing",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unplaced_instance",
+        "placement_eligible",
+        "final_capacity",
+        "membership_revision"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "placement",
+          "path": "region_id"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "首次放入无区域实例"
+      }
+    },
+    {
+      "methodId": "Z.TRANSFER",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "members",
+          "type": "bounded_set<objectRef>"
+        },
+        {
+          "name": "target",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "distinct_members",
+        "source_membership",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "placement",
+          "path": "region_id"
+        },
+        {
+          "ownerRef": "placement",
+          "path": "membership_revision"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [
+        "members_moved"
+      ],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "实例转移"
+      }
+    },
+    {
+      "methodId": "Z.QUANTITY",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "resource",
+          "type": "resourceRef"
+        },
+        {
+          "name": "quantity",
+          "type": "integer"
+        },
+        {
+          "name": "target",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "same_unit",
+        "paired_amount",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "余额转移"
+      }
+    },
+    {
+      "methodId": "Z.STOCK",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "definition",
+          "type": "materialDefRef"
+        },
+        {
+          "name": "count",
+          "type": "integer"
+        },
+        {
+          "name": "target",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "stock_nonnegative",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "库存转移"
+      }
+    },
+    {
+      "methodId": "Z.EXCHANGE",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "members",
+          "type": "bounded_set<objectRef>"
+        },
+        {
+          "name": "peerMembers",
+          "type": "bounded_set<objectRef>"
+        },
+        {
+          "name": "peerRegion",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "one_final_destination",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "placement",
+          "path": "region_id"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "多区交换"
+      }
+    },
+    {
+      "methodId": "Z.SHUFFLE",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "members",
+          "type": "bounded_set<objectRef>"
+        },
+        {
+          "name": "permutation",
+          "type": "array"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "permutation",
+        "rng_candidate"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "洗牌"
+      }
+    },
+    {
+      "methodId": "Z.ORDER",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "order",
+          "type": "array<objectRef>"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "permutation"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "重排"
+      }
+    },
+    {
+      "methodId": "Z.FACE",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "member",
+          "type": "objectRef"
+        },
+        {
+          "name": "facing",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "valid_face",
+        "source_membership"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "放置朝向更新"
+      }
+    },
+    {
+      "methodId": "Z.FLIP_BATCH",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "members",
+          "type": "bounded_set<objectRef>"
+        },
+        {
+          "name": "facing",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "distinct_members",
+        "source_membership"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "placement",
+          "path": "facing"
+        },
+        {
+          "ownerRef": "region",
+          "path": "facing_version"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.FACE"
+        }
+      ],
+      "presentation": {
+        "label": "区域批量翻面"
+      }
+    },
+    {
+      "methodId": "Z.VIEW",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "observer",
+          "type": "playerRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "projection",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "authorized_fields"
+      ],
+      "directWrites": [],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "观察者区域查看"
+      }
+    },
+    {
+      "methodId": "Z.REMOVE",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "member",
+          "type": "objectRef"
+        },
+        {
+          "name": "disposition",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "contents_disposed",
+        "references_resolved"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "移除区域"
+      }
+    },
+    {
+      "methodId": "Z.SPATIAL",
+      "version": "0.1.1",
+      "receiverType": "region",
+      "parameters": [
+        {
+          "name": "spaceRef",
+          "type": "locationRef|null"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_location",
+        "mapping_revision"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": "space_ref"
+        },
+        {
+          "ownerRef": "region",
+          "path": "mapping_revision"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "设置区域空间映射"
+      }
+    },
+    {
+      "methodId": "T.CARD_FLIP",
+      "version": "0.2.7",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "facing",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "card_face_qualification"
+      ],
+      "directWrites": [],
+      "runtimeWrites": [
+        {
+          "ownerRef": "placement",
+          "path": "facing"
+        },
+        {
+          "ownerRef": "region",
+          "path": "facingVersion"
+        }
+      ],
+      "facts": [
+        "card_facing_set"
+      ],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.FACE"
+        }
+      ],
+      "presentation": {
+        "label": "单牌翻面"
+      }
+    },
+    {
+      "methodId": "T.FORM",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "form",
+          "type": "enum"
+        },
+        {
+          "name": "updates",
+          "type": "array"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "explicit_field_update"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "物料形态及属性更新"
+      }
+    },
+    {
+      "methodId": "T.SPECIAL",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "action",
+          "type": "string"
+        },
+        {
+          "name": "targets",
+          "type": "array"
+        },
+        {
+          "name": "payment",
+          "type": "object"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "expanded_segment",
+      "allowedSegments": [
+        "expanded_segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "finite_expansion",
+        "unique_outer_segment",
+        "write_by_expanded_receivers"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "专属方法编排入口"
+      }
+    },
+    {
+      "methodId": "T.PLACE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "regionRef"
+        },
+        {
+          "name": "facing",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.TRANSFER"
+        }
+      ],
+      "presentation": {
+        "label": "放置物料"
+      }
+    },
+    {
+      "methodId": "T.MOVE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "steps",
+          "type": "integer"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region",
+        "movement_qualification",
+        "joint_step_commit"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "T.MAP_QUERY"
+        },
+        {
+          "methodId": "Z.TRANSFER"
+        },
+        {
+          "methodId": "F.STEP"
+        }
+      ],
+      "presentation": {
+        "label": "沿路径逐步移动"
+      }
+    },
+    {
+      "methodId": "T.RELOCATE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region",
+        "placement_stamp"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.TRANSFER"
+        }
+      ],
+      "presentation": {
+        "label": "直接移送"
+      }
+    },
+    {
+      "methodId": "T.RECYCLE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "target",
+          "type": "regionRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "keep_identity",
+        "explicit_reset"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "Z.TRANSFER"
+        }
+      ],
+      "presentation": {
+        "label": "物料回收"
+      }
+    },
+    {
+      "methodId": "T.DESTROY",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "current_attachment_closure",
+        "end_once",
+        "joint_cleanup"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "销毁附着闭包"
+      }
+    },
+    {
+      "methodId": "T.MAP_QUERY",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "query",
+          "type": "enum<neighbor,path,distance,contents>"
+        },
+        {
+          "name": "params",
+          "type": "object"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "typed_location",
+        "bounded_path"
+      ],
+      "directWrites": [],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "地图和地点纯查询"
+      }
+    },
+    {
+      "methodId": "T.MAP_FIELD",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "locationId",
+          "type": "string"
+        },
+        {
+          "name": "fieldPath",
+          "type": "fieldRef"
+        },
+        {
+          "name": "value",
+          "type": "typedValue"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "typed_location",
+        "declared_fields"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "地图地点字段及形态"
+      }
+    },
+    {
+      "methodId": "T.ROLL",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "rng",
+          "type": "rngRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "weights",
+        "rng_candidate",
+        "reroll_qualification"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "骰子投掷或重掷"
+      }
+    },
+    {
+      "methodId": "T.SET_FACE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "face",
+          "type": "enum"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "valid_die_face"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "设置骰子当前面"
+      }
+    },
+    {
+      "methodId": "H.GRANT",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "host",
+          "type": "hostRef"
+        },
+        {
+          "name": "markerDef",
+          "type": "string"
+        },
+        {
+          "name": "params",
+          "type": "object"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_attachment_type",
+        "repeat_policy",
+        "acyclic_attachment",
+        "attachment_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "M.CREATE_T"
+        }
+      ],
+      "presentation": {
+        "label": "宿主授予标记"
+      }
+    },
+    {
+      "methodId": "T.MARKER_REMOVE",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [
+        {
+          "methodId": "T.DESTROY"
+        }
+      ],
+      "presentation": {
+        "label": "移除标记实例"
+      }
+    },
+    {
+      "methodId": "T.MARKER_COUNT",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "markerDef",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "count_range",
+        "valid_marker"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "消耗或补充标记次数"
+      }
+    },
+    {
+      "methodId": "T.REATTACH",
+      "version": "0.1.1",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "host",
+          "type": "hostRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_attachment_type",
+        "acyclic_attachment",
+        "attachment_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "转移标记附着"
+      }
+    },
+    {
+      "methodId": "F.ENTER",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "stateId",
+          "type": "stateRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "new_state_identity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "进入实状态"
+      }
+    },
+    {
+      "methodId": "F.INPUT",
+      "version": "0.1.1",
+      "receiverType": "real_state",
+      "parameters": [
+        {
+          "name": "invocationSpecId",
+          "type": "string"
+        },
+        {
+          "name": "params",
+          "type": "object"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "ingress",
+      "allowedSegments": [
+        "ingress"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "state_receiver",
+        "request_identity",
+        "authorized_admission"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "real_state",
+          "path": "input_batch"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "开放提交撤改收集"
+      }
+    },
+    {
+      "methodId": "F.LOCK",
+      "version": "0.1.1",
+      "receiverType": "real_state",
+      "parameters": [
+        {
+          "name": "batchId",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "input_close",
+      "allowedSegments": [
+        "input_close"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "state_receiver",
+        "eligibility_recheck",
+        "missing_branch"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "real_state",
+          "path": "locked_input"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "锁定关闭收集"
+      }
+    },
+    {
+      "methodId": "F.TRANSITION",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "targetState",
+          "type": "stateRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "frozen_exit_set",
+        "result_joint_control"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "退出并进入新状态"
+      }
+    },
+    {
+      "methodId": "F.SUSPEND",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "resumePoint",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "preserve_identity",
+        "depth_limit"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "挂起交接响应"
+      }
+    },
+    {
+      "methodId": "F.RESUME",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "resumePoint",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "old_selected_first",
+        "current_method_preconditions"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "恢复原实例"
+      }
+    },
+    {
+      "methodId": "F.FINISH",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "close_dependencies",
+        "end_once"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "结束流程"
+      }
+    },
+    {
+      "methodId": "F.RECOVER",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "workItem",
+          "type": "workItemRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "recovery",
+      "allowedSegments": [
+        "recovery"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "pending_segment_only"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "处置流程故障"
+      }
+    },
+    {
+      "methodId": "F.STEP",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "stepKey",
+          "type": "string"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "joint_step_commit",
+        "unique_step_receipt"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "移动进度及工作登记"
+      }
+    },
+    {
+      "methodId": "H.READ",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "fieldPath",
+          "type": "fieldRef"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declared_field",
+        "authorized_reads"
+      ],
+      "directWrites": [],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "宿主属性查询"
+      }
+    },
+    {
+      "methodId": "H.WRITE",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "fieldPath",
+          "type": "fieldRef"
+        },
+        {
+          "name": "value",
+          "type": "typedValue"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "field_type_unit_range",
+        "write_only_actual_host"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "host",
+          "path": "fields"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "宿主属性设置增减重置"
+      }
+    },
+    {
+      "methodId": "H.TIMER",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "slotRef",
+          "type": "timerSlotRef"
+        },
+        {
+          "name": "deadline",
+          "type": "integer"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_timer_host",
+        "generation",
+        "live_host",
+        "write_only_host_and_scheduler"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "宿主计时能力"
+      }
+    },
+    {
+      "methodId": "H.REGISTER",
+      "version": "0.1.1",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [
+        {
+          "name": "slotRef",
+          "type": "registerSlotRef"
+        },
+        {
+          "name": "value",
+          "type": "typedValue"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_register_host",
+        "allocation_identity",
+        "capacity",
+        "release_once",
+        "write_only_host_and_release_record"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "player",
+          "path": "seat"
+        },
+        {
+          "ownerRef": "material",
+          "path": "placement"
+        },
+        {
+          "ownerRef": "region",
+          "path": "members"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "宿主寄存能力"
+      }
+    },
+    {
+      "methodId": "F.START_CHILD",
+      "version": "0.1.1",
+      "receiverType": "flow",
+      "parameters": [
+        {
+          "name": "childFlow",
+          "type": "flowRef"
+        },
+        {
+          "name": "params",
+          "type": "object"
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "new_flow_identity",
+        "explicit_parent_return"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": "lifecycle"
+        },
+        {
+          "ownerRef": "flow",
+          "path": "progress"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "启动子流程"
+      }
+    }
+  ],
+  "queryConfigs": [
+    {
+      "queryId": "Q.PATTERN",
+      "version": "0.1.0"
+    },
+    {
+      "queryId": "Q.COLLECTION",
+      "version": "0.1.0"
+    }
+  ],
+  "composeConfigs": [
+    {
+      "composeId": "C.COMPOSE",
+      "version": "0.1.0"
+    }
+  ]
+}

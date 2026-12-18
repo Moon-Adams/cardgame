@@ -1,0 +1,202 @@
+{
+  "catalogVersion": "0.2.4",
+  "semanticsVersion": "0.2.4",
+  "note": "Quota shape only. Same expression tools as 0.2.3.",
+  "tools": {
+    "eq": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "ne": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "lt": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "le": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "gt": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "ge": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "contains": {
+      "params": [
+        "value",
+        "allowed"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.1",
+      "evaluator": "implemented"
+    },
+    "all": {
+      "params": [
+        "conditions"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2（有序子条件，按声明顺序短路）",
+      "evaluator": "implemented",
+      "variadic": true
+    },
+    "any": {
+      "params": [
+        "conditions"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2（有序子条件，按声明顺序短路）",
+      "evaluator": "implemented",
+      "variadic": true
+    },
+    "not": {
+      "params": [
+        "value"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.2",
+      "evaluator": "implemented"
+    },
+    "all_equal": {
+      "params": [
+        "values"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "all_distinct": {
+      "params": [
+        "values"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "consecutive": {
+      "params": [
+        "values",
+        "order",
+        "step"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    },
+    "count": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "sum": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "declared",
+      "doc": "01 §2.4",
+      "evaluator": "unimplemented"
+    },
+    "min": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "max": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "doc": "01 §2.4",
+      "evaluator": "implemented"
+    },
+    "if": {
+      "params": [
+        "cond",
+        "then",
+        "else"
+      ],
+      "result": "bool",
+      "status": "declared",
+      "doc": "01 §2.2",
+      "evaluator": "unimplemented"
+    },
+    "present": {
+      "params": [
+        "ref",
+        "field"
+      ],
+      "result": "bool",
+      "status": "declared",
+      "doc": "01 §1",
+      "evaluator": "unimplemented"
+    },
+    "consecutive_numeric": {
+      "params": [
+        "values",
+        "step"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "doc": "01 §2.3",
+      "evaluator": "implemented"
+    }
+  }
+}

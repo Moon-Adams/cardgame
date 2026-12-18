@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.1.1",
+  "semanticVersion": "0.1.1",
+  "machineVersion": "0.1.1",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "status": "frozen",
+  "frozen": true,
+  "note": "0.1.1 语义修正版（MapRef 收窄、整数安全范围、I1—I6 嵌套 $ref）；文件 SHA-256 见 frozen-files.json；语义变化发布新版本。"
+}

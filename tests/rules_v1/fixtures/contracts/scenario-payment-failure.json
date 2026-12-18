@@ -1,0 +1,25 @@
+{
+  "input": {
+    "matchId": "m1",
+    "expectedRevision": 5,
+    "occurrenceId": "occ-1",
+    "segmentId": "seg-payment",
+    "attemptId": "att-1",
+    "segmentPlan": {
+      "intentDigest": "intent-pay",
+      "baseRevision": 5,
+      "changes": [],
+      "control": {"transition": "S_done"}
+    }
+  },
+  "output": {
+    "commitReceipt": {
+      "segmentId": "seg-payment",
+      "attemptId": "att-1",
+      "intentDigest": "intent-pay",
+      "committedRevision": 5,
+      "facts": [{"kind": "payment_committed", "payer": 8, "payee": 2}],
+      "nextCursor": {"segment": "result"}
+    }
+  }
+}

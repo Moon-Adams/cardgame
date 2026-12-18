@@ -1,0 +1,88 @@
+{
+  "optIn": {
+    "initialSetup.typedArithmetic.version": "typed-arithmetic/1",
+    "tools": [
+      "add",
+      "sub",
+      "mul",
+      "div"
+    ]
+  },
+  "tools": {
+    "sum": {
+      "params": [
+        "values"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "01 §2.4"
+    },
+    "if": {
+      "params": [
+        "cond",
+        "then",
+        "else"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "01 §2.2",
+      "resultFrom": "then"
+    },
+    "present": {
+      "params": [
+        "ref",
+        "field"
+      ],
+      "result": "bool",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "01 §1"
+    },
+    "add": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "规则组织/04 scalar"
+    },
+    "sub": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "规则组织/04 scalar"
+    },
+    "mul": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "规则组织/04 scalar"
+    },
+    "div": {
+      "params": [
+        "a",
+        "b"
+      ],
+      "result": "integer",
+      "status": "implemented",
+      "evaluator": "implemented",
+      "doc": "规则组织/04 scalar"
+    }
+  },
+  "schemaVersions": [
+    "0.2.11",
+    "0.2.12"
+  ]
+}

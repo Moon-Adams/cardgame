@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.7/compiled-package.schema.json",
+  "title": "compiled-package 0.2.7",
+  "$comment": "Card definitions carry typed declarations. initialValues contains per-instance stored starting values only. Fixed and derived fields resolve from the definition.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "semanticVersion",
+    "packageId",
+    "authorDigest",
+    "compilerVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.2.7"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorDigest": {
+      "$comment": "固定输入摘要（作者包内容哈希）。",
+      "type": "string",
+      "minLength": 1
+    },
+    "compilerVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilityProfile": {
+      "type": "object"
+    },
+    "definitionIndex": {
+      "type": "object"
+    },
+    "methodBindings": {
+      "type": "array",
+      "items": {
+        "if": {
+          "type": "object",
+          "required": [
+            "methodBinding"
+          ],
+          "properties": {
+            "methodBinding": {
+              "type": "object",
+              "required": [
+                "methodId"
+              ],
+              "properties": {
+                "methodId": {
+                  "const": "T.CARD_FLIP"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.7/author-package.schema.json#/$defs/Invocation"
+        }
+      }
+    },
+    "flowIndex": {
+      "type": "object"
+    },
+    "eventIndex": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "https://cardgame.local/rules-v1/0.2.7/author-package.schema.json#/$defs/EventWithSegments"
+      }
+    },
+    "readPlans": {
+      "type": "array"
+    },
+    "budgets": {
+      "type": "object"
+    },
+    "sourceMap": {
+      "type": "object"
+    },
+    "expressions": {
+      "type": "array",
+      "description": "EC-04：随产物返回的可执行判定图（id / collection / basis / graph）。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "collection",
+          "basis",
+          "graph"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "collection": {
+            "enum": [
+              "queries",
+              "patterns"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "committed_state",
+              "locked_input",
+              "history",
+              "plan_state"
+            ]
+          },
+          "graph": {
+            "$ref": "https://cardgame.local/rules-v1/0.2.7/expression.schema.json#/$defs/ExpressionGraph"
+          }
+        }
+      }
+    },
+    "cardIndex": {
+      "type": "object",
+      "properties": {
+        "definitions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "additionalProperties": {
+            "$ref": "https://cardgame.local/rules-v1/0.2.7/author-package.schema.json#/$defs/CardAttributes"
+          }
+        },
+        "instances": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "definitionId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S+$"
+              },
+              "initialValues": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "$ref": "https://cardgame.local/rules-v1/0.2.7/author-package.schema.json#/$defs/CardValue"
+                }
+              }
+            },
+            "required": [
+              "definitionId",
+              "initialValues"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "definitions",
+        "instances"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

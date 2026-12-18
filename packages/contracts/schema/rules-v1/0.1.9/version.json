@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.1.9",
+  "semanticVersion": "0.1.9",
+  "machineVersion": "0.1.9",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "status": "frozen",
+  "frozen": true,
+  "note": "0.1.9 语义修正版（裁决/提交版本整数边界 + 委托项对象化）；文件 SHA-256 见 frozen-files.json；语义变化发布新版本。"
+}

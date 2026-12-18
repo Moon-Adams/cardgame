@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.9/diagnostic.schema.json",
+  "title": "S01 诊断（Diagnostic / Severity）",
+  "$comment": "公开错误由投影层转换；内部诊断保留定位信息。稳定 code 与公开映射在 TASK-02 错误目录发布。",
+  "$defs": {
+    "severity": {
+      "enum": [
+        "info",
+        "warning",
+        "error"
+      ]
+    },
+    "Diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "$ref": "#/$defs/severity"
+        },
+        "source": {
+          "$ref": "https://cardgame.local/rules-v1/0.1.9/identity.schema.json#/$defs/SourceRef"
+        },
+        "relatedRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cardgame.local/rules-v1/0.1.9/identity.schema.json#/$defs/DefinitionRef"
+          }
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

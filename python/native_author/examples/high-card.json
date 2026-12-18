@@ -1,0 +1,726 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.11",
+    "semanticVersion": "0.2.10",
+    "packageId": "双人比大小",
+    "revision": 0,
+    "definitions": [
+      {
+        "kind": "player",
+        "id": "甲"
+      },
+      {
+        "kind": "player",
+        "id": "乙"
+      },
+      {
+        "kind": "region",
+        "id": "比大小_牌堆",
+        "fields": [
+          "members"
+        ],
+        "body": {
+          "capacities": {
+            "members": 26
+          }
+        }
+      },
+      {
+        "kind": "region",
+        "id": "比大小_弃牌",
+        "fields": [
+          "members"
+        ],
+        "body": {
+          "capacities": {
+            "members": 26
+          }
+        }
+      },
+      {
+        "kind": "region",
+        "id": "比大小_甲",
+        "fields": [
+          "members"
+        ],
+        "body": {
+          "capacities": {
+            "members": 1
+          }
+        }
+      },
+      {
+        "kind": "region",
+        "id": "比大小_乙",
+        "fields": [
+          "members"
+        ],
+        "body": {
+          "capacities": {
+            "members": 1
+          }
+        }
+      }
+    ],
+    "metadata": {
+      "name": "双人比大小"
+    },
+    "initialSetup": {
+      "cards": [
+        {
+          "id": "比大小_卡_1",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 1
+          }
+        },
+        {
+          "id": "比大小_卡_2",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 1
+          }
+        },
+        {
+          "id": "比大小_卡_3",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 2
+          }
+        },
+        {
+          "id": "比大小_卡_4",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 2
+          }
+        },
+        {
+          "id": "比大小_卡_5",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 3
+          }
+        },
+        {
+          "id": "比大小_卡_6",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 3
+          }
+        },
+        {
+          "id": "比大小_卡_7",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 4
+          }
+        },
+        {
+          "id": "比大小_卡_8",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 4
+          }
+        },
+        {
+          "id": "比大小_卡_9",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 5
+          }
+        },
+        {
+          "id": "比大小_卡_10",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 5
+          }
+        },
+        {
+          "id": "比大小_卡_11",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 6
+          }
+        },
+        {
+          "id": "比大小_卡_12",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 6
+          }
+        },
+        {
+          "id": "比大小_卡_13",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 7
+          }
+        },
+        {
+          "id": "比大小_卡_14",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 7
+          }
+        },
+        {
+          "id": "比大小_卡_15",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 8
+          }
+        },
+        {
+          "id": "比大小_卡_16",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 8
+          }
+        },
+        {
+          "id": "比大小_卡_17",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 9
+          }
+        },
+        {
+          "id": "比大小_卡_18",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 9
+          }
+        },
+        {
+          "id": "比大小_卡_19",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 10
+          }
+        },
+        {
+          "id": "比大小_卡_20",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 10
+          }
+        },
+        {
+          "id": "比大小_卡_21",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 11
+          }
+        },
+        {
+          "id": "比大小_卡_22",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 11
+          }
+        },
+        {
+          "id": "比大小_卡_23",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 12
+          }
+        },
+        {
+          "id": "比大小_卡_24",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 12
+          }
+        },
+        {
+          "id": "比大小_卡_25",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 13
+          }
+        },
+        {
+          "id": "比大小_卡_26",
+          "definitionId": "比大小_卡",
+          "values": {
+            "rank": 13
+          }
+        }
+      ],
+      "placements": [
+        {
+          "member": "比大小_卡_1",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_2",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_3",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_4",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_5",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_6",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_7",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_8",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_9",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_10",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_11",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_12",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_13",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_14",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_15",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_16",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_17",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_18",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_19",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_20",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_21",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_22",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_23",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_24",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_25",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        },
+        {
+          "member": "比大小_卡_26",
+          "region": "比大小_牌堆",
+          "facing": "face_down"
+        }
+      ]
+    },
+    "flows": [
+      {
+        "id": "比大小",
+        "states": [
+          "比大小_input",
+          "比大小_gt",
+          "比大小_lt",
+          "比大小_eq"
+        ],
+        "inputRounds": [
+          {
+            "id": "draw",
+            "stateId": "比大小_input",
+            "mode": "all",
+            "participantRefs": [
+              "甲",
+              "乙"
+            ],
+            "cardChoice": {
+              "inputField": "cardId",
+              "regionByPlayer": {
+                "甲": "比大小_甲",
+                "乙": "比大小_乙"
+              }
+            }
+          }
+        ],
+        "cardCycle": {
+          "version": "card-cycle/1",
+          "inputRound": "draw",
+          "deck": "比大小_牌堆",
+          "discard": "比大小_弃牌",
+          "scoreRegions": [
+            "比大小_甲",
+            "比大小_乙"
+          ],
+          "targetScore": 3,
+          "shuffleFirst": true,
+          "endEvents": [
+            "比大小_settle_gt",
+            "比大小_settle_lt",
+            "比大小_settle_eq"
+          ]
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "比大小_compare",
+        "flowId": "比大小",
+        "binding": {
+          "state": "比大小_input"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": []
+        },
+        "priority": 1,
+        "condition": {
+          "graph": {
+            "basis": "locked_input",
+            "nodes": [
+              {
+                "id": "left",
+                "kind": "read",
+                "type": {
+                  "type": "integer"
+                },
+                "readFrom": {
+                  "selectedCardOf": "甲",
+                  "inputField": "cardId"
+                },
+                "readField": "rank"
+              },
+              {
+                "id": "right",
+                "kind": "read",
+                "type": {
+                  "type": "integer"
+                },
+                "readFrom": {
+                  "selectedCardOf": "乙",
+                  "inputField": "cardId"
+                },
+                "readField": "rank"
+              },
+              {
+                "id": "gt",
+                "kind": "tool",
+                "type": {
+                  "type": "bool"
+                },
+                "tool": "gt",
+                "args": [
+                  {
+                    "from": "left"
+                  },
+                  {
+                    "from": "right"
+                  }
+                ]
+              },
+              {
+                "id": "lt",
+                "kind": "tool",
+                "type": {
+                  "type": "bool"
+                },
+                "tool": "lt",
+                "args": [
+                  {
+                    "from": "left"
+                  },
+                  {
+                    "from": "right"
+                  }
+                ]
+              },
+              {
+                "id": "eq",
+                "kind": "tool",
+                "type": {
+                  "type": "bool"
+                },
+                "tool": "eq",
+                "args": [
+                  {
+                    "from": "left"
+                  },
+                  {
+                    "from": "right"
+                  }
+                ]
+              }
+            ],
+            "exits": [
+              {
+                "id": "gt",
+                "flow": "比大小",
+                "state": "比大小_input",
+                "target": "比大小_gt",
+                "condition": "gt"
+              },
+              {
+                "id": "lt",
+                "flow": "比大小",
+                "state": "比大小_input",
+                "target": "比大小_lt",
+                "condition": "lt"
+              },
+              {
+                "id": "eq",
+                "flow": "比大小",
+                "state": "比大小_input",
+                "target": "比大小_eq",
+                "condition": "eq"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "比大小_settle_gt",
+        "flowId": "比大小",
+        "binding": {
+          "state": "比大小_gt"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": [
+            "比大小_settle_gt_award",
+            "比大小_settle_gt_end"
+          ]
+        },
+        "priority": 1
+      },
+      {
+        "id": "比大小_settle_lt",
+        "flowId": "比大小",
+        "binding": {
+          "state": "比大小_lt"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": [
+            "比大小_settle_lt_award",
+            "比大小_settle_lt_end"
+          ]
+        },
+        "priority": 1
+      },
+      {
+        "id": "比大小_settle_eq",
+        "flowId": "比大小",
+        "binding": {
+          "state": "比大小_eq"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": [
+            "比大小_settle_eq_end"
+          ]
+        },
+        "priority": 1
+      }
+    ],
+    "invocations": [
+      {
+        "id": "比大小_settle_gt_award",
+        "receiverBinding": {
+          "instanceId": "比大小_甲",
+          "kind": "region"
+        },
+        "methodBinding": {
+          "methodId": "Z.ADJUST"
+        },
+        "parameters": {
+          "kind": "balance",
+          "key": "score",
+          "delta": 1
+        },
+        "eventId": "比大小_settle_gt",
+        "flowId": "比大小"
+      },
+      {
+        "id": "比大小_settle_gt_end",
+        "receiverBinding": {
+          "instanceId": "$match",
+          "kind": "match"
+        },
+        "methodBinding": {
+          "methodId": "M.END"
+        },
+        "parameters": {
+          "reason": "normal",
+          "source": "比大小_settle_gt"
+        },
+        "eventId": "比大小_settle_gt",
+        "flowId": "比大小"
+      },
+      {
+        "id": "比大小_settle_lt_award",
+        "receiverBinding": {
+          "instanceId": "比大小_乙",
+          "kind": "region"
+        },
+        "methodBinding": {
+          "methodId": "Z.ADJUST"
+        },
+        "parameters": {
+          "kind": "balance",
+          "key": "score",
+          "delta": 1
+        },
+        "eventId": "比大小_settle_lt",
+        "flowId": "比大小"
+      },
+      {
+        "id": "比大小_settle_lt_end",
+        "receiverBinding": {
+          "instanceId": "$match",
+          "kind": "match"
+        },
+        "methodBinding": {
+          "methodId": "M.END"
+        },
+        "parameters": {
+          "reason": "normal",
+          "source": "比大小_settle_lt"
+        },
+        "eventId": "比大小_settle_lt",
+        "flowId": "比大小"
+      },
+      {
+        "id": "比大小_settle_eq_end",
+        "receiverBinding": {
+          "instanceId": "$match",
+          "kind": "match"
+        },
+        "methodBinding": {
+          "methodId": "M.END"
+        },
+        "parameters": {
+          "reason": "normal",
+          "source": "比大小_settle_eq"
+        },
+        "eventId": "比大小_settle_eq",
+        "flowId": "比大小"
+      }
+    ],
+    "resultViews": [
+      {
+        "kind": "compareResult",
+        "fields": [
+          {
+            "source": "score",
+            "visibleTo": "public",
+            "regionId": "比大小_甲"
+          },
+          {
+            "source": "score",
+            "visibleTo": "public",
+            "regionId": "比大小_乙"
+          }
+        ]
+      }
+    ]
+  },
+  "materialImports": [
+    {
+      "packageId": "双人比大小-materials",
+      "revision": 1,
+      "materials": [
+        {
+          "id": "比大小_卡",
+          "kind": "material",
+          "body": {
+            "cardAttributes": {
+              "rank": {
+                "type": "integer",
+                "default": 0
+              }
+            }
+          }
+        }
+      ],
+      "assets": [],
+      "files": [],
+      "dependencies": {
+        "methods": [],
+        "markers": [],
+        "events": [],
+        "definitions": []
+      },
+      "importId": "d0960dd0-cfea-4830-935e-bdce82788402",
+      "contentDigest": "sha256:0902fe284814485f8c5132d987613e48a4e360b1d7796424c8ab7072c7d7af0e"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.8/player-view.schema.json",
+  "title": "S07 玩家视图 PlayerView",
+  "$comment": "秘密实例通过授权稳定引用或匿名句柄表达；披露规则决定字段。availableInvocations/publicReceipts/visibleRecords/result 的细节在 TASK-02/14 展开。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "matchId",
+    "observerRef",
+    "revision",
+    "viewGeneration"
+  ],
+  "properties": {
+    "matchId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observerRef": {
+      "$ref": "https://cardgame.local/rules-v1/0.1.8/identity.schema.json#/$defs/ObjectRef"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "viewGeneration": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "phase": {
+      "type": "string"
+    },
+    "visibleObjects": {
+      "type": "array"
+    },
+    "visibleRegions": {
+      "type": "array"
+    },
+    "availableInvocations": {
+      "type": "array"
+    },
+    "publicReceipts": {
+      "type": "array"
+    },
+    "visibleRecords": {
+      "type": "array"
+    },
+    "result": {
+      "type": "object"
+    }
+  }
+}

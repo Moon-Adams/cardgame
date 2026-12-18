@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/input-round-card-choice-v1.schema.json",
+  "title": "公开区域选牌：inputRounds[].cardChoice",
+  "type": "object",
+  "properties": {
+    "inputField": {
+      "type": "string",
+      "minLength": 1
+    },
+    "regionByPlayer": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "inputField",
+    "regionByPlayer"
+  ],
+  "additionalProperties": false
+}

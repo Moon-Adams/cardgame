@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/table-setup-v1.schema.json",
+  "title": "0.2.11 initialSetup.tableSetup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "seats",
+    "relations"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "properties": {
+    "version": {
+      "const": "table-setup/1"
+    },
+    "seats": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "owner",
+          "controllers"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "region",
+              "material"
+            ]
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controllers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

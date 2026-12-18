@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.6/runtime-record.schema.json",
+  "title": "S06 运行记录 RuntimeRecord",
+  "$comment": "kind 使用具体输入、发生、裁决、提交及结果类型；披露字段按受众投影。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "matchId",
+    "revision",
+    "kind"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "matchId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object"
+    },
+    "occurrenceId": {
+      "type": "string"
+    },
+    "segmentId": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "disclosure": {
+      "type": "object"
+    }
+  }
+}

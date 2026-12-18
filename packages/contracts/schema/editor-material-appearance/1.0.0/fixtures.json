@@ -1,0 +1,363 @@
+{
+  "scope": "structural schema cases only",
+  "cases": [
+    {
+      "id": "two-named-faces",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": true
+    },
+    {
+      "id": "empty-form-list",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": []
+      },
+      "expected_valid": true
+    },
+    {
+      "id": "empty-face-list",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "a",
+            "faces": []
+          }
+        ]
+      },
+      "expected_valid": true
+    },
+    {
+      "id": "valid-layout-reference",
+      "schema": "layout-reference.schema.json",
+      "value": {
+        "definitionRef": {
+          "kind": "material",
+          "id": "cardA"
+        },
+        "formId": "普通",
+        "faceId": "正面"
+      },
+      "expected_valid": true
+    },
+    {
+      "id": "unknown-extension-preserved",
+      "schema": "layout-reference.schema.json",
+      "value": {
+        "definitionRef": {
+          "kind": "material",
+          "id": "cardA"
+        },
+        "formId": "普通",
+        "faceId": "正面",
+        "custom": {
+          "keep": true
+        }
+      },
+      "expected_valid": true
+    },
+    {
+      "id": "unsupported-version",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "2.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "empty-form-id",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "whitespace-face-id",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "bad id",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "numeric-image",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": 7
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "empty-image",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": ""
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "bad-color",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero",
+                  "color": "red"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "zero-font",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 0,
+                  "imageAssetId": "hero"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "bad-shape",
+      "schema": "appearance.schema.json",
+      "value": {
+        "version": "1.0.0",
+        "forms": [
+          {
+            "formId": "普通",
+            "faces": [
+              {
+                "faceId": "正面",
+                "style": {
+                  "text": "中文\nA",
+                  "fontSize": 16.5,
+                  "imageAssetId": "hero",
+                  "shape": "triangle"
+                }
+              },
+              {
+                "faceId": "背面",
+                "style": {
+                  "shape": "ellipse",
+                  "color": "#123aBC",
+                  "custom": "keep"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "wrong-definition-kind",
+      "schema": "layout-reference.schema.json",
+      "value": {
+        "definitionRef": {
+          "kind": "card",
+          "id": "cardA"
+        },
+        "formId": "普通",
+        "faceId": "正面"
+      },
+      "expected_valid": false
+    },
+    {
+      "id": "missing-reference-face",
+      "schema": "layout-reference.schema.json",
+      "value": {
+        "definitionRef": {
+          "kind": "material",
+          "id": "cardA"
+        },
+        "formId": "普通"
+      },
+      "expected_valid": false
+    }
+  ]
+}

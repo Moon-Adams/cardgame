@@ -1,0 +1,25 @@
+{
+    "version":  "0.1.8",
+    "files":  {
+                  "interfaces.schema.json":  "37e472f5622316f19b20a48e6016cff627b1d6dfd3ba2810d35054b0d63a1da8",
+                  "diagnostic.schema.json":  "823269af1e76db20c3a8b3521c17197a063c629dcdf30a7beac51b02f2605632",
+                  "debug.schema.json":  "a6209bac7587b026505f5568583642ffd2328b71c770556cc1d6bc33467609a2",
+                  "trace-matrix.json":  "e6e04ccc21fd8146bb07f3d3d82f4034f0e9af591509d83ce4368f88072cc372",
+                  "error-codes.json":  "b8faae6b17f8506f15a3a6bf0f555f1456c1bad203d92cdc525228ec97ce2c6e",
+                  "identity.schema.json":  "9cbcce30148205e2c65d419a8a09bc4486ab2093fcf8a9853fe039d5ac363938",
+                  "runtime-record.schema.json":  "137481a23994842a2f5c3638a5a7775e3ab81b19a2e2ddad1bf705ba03180587",
+                  "method-catalog.schema.json":  "d7d41f38b8b081db618e231f43169be0890bebcfef31cadf8a18ffd82a43f1dd",
+                  "version.json":  "e54c49bf4202dc025fe10605d89edba7c7b05917964c498aa7b40d9d7281a7a6",
+                  "presentation.schema.json":  "a812cf89f0212ded1c56a1300cb53e4bf5abbf7b7ecd33c26dba8ef3da65eddd",
+                  "method-catalog.json":  "2bfac838ae521df3b0d59d09e0ae23ced9055137535dd4a7110084713e80888e",
+                  "segment.schema.json":  "897977933bebf8f1972c5c276e0e62f1be834069ab3d5eedb053777a2780a783",
+                  "author-package.schema.json":  "d50a1049cba53fd6c622424607daacb620fb8a9116dbe537004fea4f882cb5e1",
+                  "compiled-package.schema.json":  "c56604b1e7a1ffa4e68d252947ac2be4212370f2ead24ead073a57a4feb30627",
+                  "snapshot.schema.json":  "16c4d1f79c49f2f3cb6344392c8557a9172a7d1522cba0efdd71c0278b2a2cff",
+                  "invocation.schema.json":  "32b9002af17e6e4cc6cfc23ed24971bd66bc7df97399e654e60123d93c1c2e47",
+                  "event.schema.json":  "53fb9bcbd7f0c9adb44e43926ad03b0d0d4ae9828d1661976da7f19aedaa962f",
+                  "value.schema.json":  "00c8e9357121e8ab44b0a189e4db9d3b8fbcab8f1794c4b67184cc29a3eb9ab5",
+                  "player-view.schema.json":  "e2eb02a45993b7ed9ddde1ae5507b6cf39c68538448279ec0de348f4869d5979",
+                  "scheduler.schema.json":  "c9ab9d563f9d8689986cccb1187987cd3eb265b9dcc50dad7851baab9a53f8d4"
+              }
+}

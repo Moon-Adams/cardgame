@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.1/snapshot.schema.json",
+  "title": "S06 对局快照 MatchSnapshot",
+  "$comment": "实例身份在普通回收和挂起期间保持，重新创建或重入状态分配新身份。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "matchId",
+    "packageRef",
+    "semanticVersion",
+    "revision",
+    "lifecycle"
+  ],
+  "properties": {
+    "matchId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageRef": {
+      "type": "object"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lifecycle": {
+      "type": "string"
+    },
+    "players": {
+      "type": "array"
+    },
+    "objects": {
+      "type": "array"
+    },
+    "regions": {
+      "type": "array"
+    },
+    "flows": {
+      "type": "array"
+    },
+    "capabilities": {
+      "type": "array"
+    },
+    "scheduler": {
+      "type": "object"
+    },
+    "rngState": {
+      "type": "object"
+    },
+    "receiptIndex": {
+      "type": "array"
+    },
+    "termination": {
+      "type": "object"
+    }
+  }
+}

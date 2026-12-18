@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.4/author-package.schema.json",
+  "title": "author-package 0.2.4",
+  "$comment": "Candidate event quota design. Implementations resolve period and owner identities on the server.",
+  "$defs": {
+    "Metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "rulesVersion": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Definition": {
+      "$comment": "玩家/区域/物料/能力定义的通用骨架；kind 区分，类型特定 body 在 TASK-02 细化。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.4/identity.schema.json#/$defs/definitionKind"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array"
+        },
+        "body": {
+          "type": "object"
+        }
+      }
+    },
+    "FlowDefinition": {
+      "description": "流程声明。编译器与运行端实际使用 `id`（流程标识）与 `states`（实状态定义 id 序列，首项为入口）；出口的 `flow`/`state`/`target` 都按这里的取值校验。",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "流程标识；表达式出口以它引用流程。"
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "实状态定义 id 序列；首项为初始入口状态。"
+        }
+      },
+      "required": [
+        "id",
+        "states"
+      ],
+      "additionalProperties": true
+    },
+    "ReceiverBinding": {
+      "description": "调用接收者：指向一个已声明定义，并自报其类型（编译期与真实定义比对）。",
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "被调用对象的定义 id。"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "自报的定义类型；须与定义实际 kind 一致。"
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": true
+    },
+    "MethodBinding": {
+      "description": "方法引用：指向方法目录中的一项。",
+      "type": "object",
+      "properties": {
+        "methodId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "方法目录中的方法标识。"
+        }
+      },
+      "required": [
+        "methodId"
+      ],
+      "additionalProperties": true
+    },
+    "Invocation": {
+      "description": "对象方法调用声明。编译期解析 `receiverBinding` 与 `methodBinding` 的引用，并核对接收者自报类型与定义一致；运行期由 `MatchRuntime` 按 `methodBindings` 绑定执行。",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiverBinding": {
+          "$ref": "#/$defs/ReceiverBinding"
+        },
+        "methodBinding": {
+          "$ref": "#/$defs/MethodBinding"
+        },
+        "flowId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "所属流程；用于判定调用是否在其入口状态可调用。"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "触发该调用的事件。"
+        },
+        "parameters": {
+          "type": [
+            "object",
+            "array"
+          ],
+          "description": "调用参数；具体形状由方法目录约束（本片不限定内部结构）。"
+        },
+        "actorSelector": {
+          "type": "object",
+          "description": "调用发起者选择器；具体形状由方法目录约束。"
+        }
+      },
+      "required": [
+        "id",
+        "receiverBinding",
+        "methodBinding"
+      ],
+      "additionalProperties": true
+    },
+    "EventSegments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paymentInvocationIds",
+        "resultInvocationIds"
+      ],
+      "properties": {
+        "paymentInvocationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resultInvocationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "EventWithSegments": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "segments": {
+          "$ref": "#/$defs/EventSegments"
+        },
+        "trigger": {
+          "$ref": "#/$defs/RegionSegmentTrigger"
+        },
+        "quota": {
+          "$ref": "#/$defs/EventQuota"
+        }
+      }
+    },
+    "RegionSegmentTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "eventId",
+        "segment"
+      ],
+      "properties": {
+        "kind": {
+          "const": "region_segment_committed"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segment": {
+          "enum": [
+            "payment",
+            "result"
+          ]
+        }
+      },
+      "description": "Subscribe to a source event definition and committed segment. State binding supplies the receiving instance scope; runtime identities are program-owned. Missing trigger is unconfigured, null is invalid."
+    },
+    "EventQuota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "period": {
+          "oneOf": [
+            {
+              "enum": [
+                "state",
+                "flow",
+                "match"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "roundId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "roundId"
+              ]
+            }
+          ]
+        },
+        "owner": {
+          "oneOf": [
+            {
+              "enum": [
+                "actor",
+                "proposer"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "playerExpr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "playerExpr"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "playersExpr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "playersExpr"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "max"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "semanticVersion",
+    "packageId",
+    "revision"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.2.4"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlowDefinition"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EventWithSegments"
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Invocation"
+      }
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cardgame.local/rules-v1/0.2.4/presentation.schema.json#/$defs/Asset"
+      }
+    },
+    "presentation": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.4/presentation.schema.json#/$defs/Presentation"
+    },
+    "initialSetup": {
+      "type": "object"
+    },
+    "resultViews": {
+      "type": "array"
+    }
+  }
+}

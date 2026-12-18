@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "0.1.0",
+  "semanticVersion": "1.0.0",
+  "packageId": "pkg-demo",
+  "authorDigest": "sha256-abc123",
+  "compilerVersion": "0.1.0"
+}

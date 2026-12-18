@@ -1,0 +1,2412 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.8/author-package.schema.json",
+  "title": "author-package 0.2.8",
+  "$comment": "Typed card fields. Resolve names, value domains, field dependencies, write methods and reset call sites at compile time. T.CARD_FLIP resolves its material receiver through initialSetup.cards.",
+  "$defs": {
+    "Metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "rulesVersion": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Definition": {
+      "$comment": "玩家/区域/物料/能力定义的通用骨架；kind 区分，类型特定 body 在 TASK-02 细化。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.8/identity.schema.json#/$defs/definitionKind"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array"
+        },
+        "body": {
+          "type": "object",
+          "properties": {
+            "cardAttributes": {
+              "$ref": "#/$defs/CardAttributes"
+            },
+            "cardForms": {
+              "$ref": "#/$defs/CardFormRules"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "body": {
+                "required": [
+                  "cardAttributes"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "material"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "body"
+            ],
+            "properties": {
+              "body": {
+                "required": [
+                  "cardForms"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "const": "material"
+              },
+              "body": {
+                "required": [
+                  "appearance"
+                ],
+                "properties": {
+                  "appearance": {
+                    "$ref": "https://cardgame.local/editor-material-appearance/1.0.0/appearance.schema.json"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FlowDefinition": {
+      "description": "流程声明。编译器与运行端实际使用 `id`（流程标识）与 `states`（实状态定义 id 序列，首项为入口）；出口的 `flow`/`state`/`target` 都按这里的取值校验。",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "流程标识；表达式出口以它引用流程。"
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "实状态定义 id 序列；首项为初始入口状态。"
+        }
+      },
+      "required": [
+        "id",
+        "states"
+      ],
+      "additionalProperties": true
+    },
+    "ReceiverBinding": {
+      "description": "Method-specific stable receiver. T.CARD_FLIP resolves a card instance; existing region methods resolve their region definition.",
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable ID of the receiver in the namespace required by the method."
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Declared receiver kind, checked against the resolved receiver."
+        }
+      },
+      "required": [
+        "instanceId"
+      ],
+      "additionalProperties": true
+    },
+    "MethodBinding": {
+      "description": "方法引用：指向方法目录中的一项。",
+      "type": "object",
+      "properties": {
+        "methodId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "方法目录中的方法标识。"
+        }
+      },
+      "required": [
+        "methodId"
+      ],
+      "additionalProperties": true
+    },
+    "Invocation": {
+      "description": "Method invocation. Cross-references are resolved for the selected method at compile time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "receiverBinding": {
+          "$ref": "#/$defs/ReceiverBinding"
+        },
+        "methodBinding": {
+          "$ref": "#/$defs/MethodBinding"
+        },
+        "flowId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "所属流程；用于判定调用是否在其入口状态可调用。"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "触发该调用的事件。"
+        },
+        "parameters": {
+          "type": [
+            "object",
+            "array"
+          ],
+          "description": "调用参数；具体形状由方法目录约束（本片不限定内部结构）。"
+        },
+        "actorSelector": {
+          "type": "object",
+          "description": "调用发起者选择器；具体形状由方法目录约束。"
+        }
+      },
+      "required": [
+        "id",
+        "receiverBinding",
+        "methodBinding"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "methodBinding"
+            ],
+            "properties": {
+              "methodBinding": {
+                "type": "object",
+                "required": [
+                  "methodId"
+                ],
+                "properties": {
+                  "methodId": {
+                    "const": "T.CARD_FLIP"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "receiverBinding",
+              "parameters"
+            ],
+            "properties": {
+              "receiverBinding": {
+                "type": "object",
+                "required": [
+                  "instanceId",
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "material"
+                  },
+                  "instanceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "facing"
+                ],
+                "properties": {
+                  "facing": {
+                    "enum": [
+                      "face_up",
+                      "face_down"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "methodBinding"
+            ],
+            "properties": {
+              "methodBinding": {
+                "type": "object",
+                "required": [
+                  "methodId"
+                ],
+                "properties": {
+                  "methodId": {
+                    "const": "T.FORM"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parameters",
+              "receiverBinding"
+            ],
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "form": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": [
+                  "form"
+                ],
+                "additionalProperties": false
+              },
+              "receiverBinding": {
+                "type": "object",
+                "required": [
+                  "instanceId",
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "material"
+                  },
+                  "instanceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "methodBinding",
+              "parameters",
+              "receiverBinding"
+            ],
+            "properties": {
+              "methodBinding": {
+                "type": "object",
+                "required": [
+                  "methodId"
+                ],
+                "properties": {
+                  "methodId": {
+                    "const": "H.WRITE"
+                  }
+                }
+              },
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "operation"
+                ]
+              },
+              "receiverBinding": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "material"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receiverBinding": {
+                "type": "object",
+                "required": [
+                  "instanceId",
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "material"
+                  },
+                  "instanceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "fieldPath": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  },
+                  "operation": {
+                    "enum": [
+                      "set",
+                      "add",
+                      "subtract",
+                      "reset"
+                    ]
+                  },
+                  "value": {
+                    "$ref": "#/$defs/CardValue"
+                  }
+                },
+                "required": [
+                  "fieldPath",
+                  "operation"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "operation": {
+                          "const": "reset"
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "value"
+                        ]
+                      }
+                    },
+                    "else": {
+                      "required": [
+                        "value"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "operation": {
+                          "enum": [
+                            "add",
+                            "subtract"
+                          ]
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "value": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EventSegments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paymentInvocationIds",
+        "resultInvocationIds"
+      ],
+      "properties": {
+        "paymentInvocationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "resultInvocationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "EventWithSegments": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "segments": {
+          "$ref": "#/$defs/EventSegments"
+        },
+        "trigger": {
+          "$ref": "#/$defs/RegionSegmentTrigger"
+        },
+        "quota": {
+          "$ref": "#/$defs/EventQuota"
+        }
+      }
+    },
+    "RegionSegmentTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "eventId",
+        "segment"
+      ],
+      "properties": {
+        "kind": {
+          "const": "region_segment_committed"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "segment": {
+          "enum": [
+            "payment",
+            "result"
+          ]
+        }
+      },
+      "description": "Subscribe to a source event definition and committed segment. State binding supplies the receiving instance scope; runtime identities are program-owned. Missing trigger is unconfigured, null is invalid."
+    },
+    "EventQuota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "period": {
+          "oneOf": [
+            {
+              "enum": [
+                "state",
+                "flow",
+                "match"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "roundId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "roundId"
+              ]
+            }
+          ]
+        },
+        "owner": {
+          "oneOf": [
+            {
+              "enum": [
+                "actor",
+                "proposer"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "playerExpr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "playerExpr"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "playersExpr": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "playersExpr"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "max"
+      ]
+    },
+    "CardAttributes": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^\\S+$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/CardField"
+      }
+    },
+    "InitialCard": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "definitionId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "values": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CardValue"
+          }
+        },
+        "initialForm": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        }
+      },
+      "required": [
+        "id",
+        "definitionId"
+      ],
+      "additionalProperties": false
+    },
+    "CardAtom": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mapId": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            },
+            "locationId": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            }
+          },
+          "required": [
+            "mapId",
+            "locationId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "CardValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CardAtom"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CardAtom"
+          },
+          "uniqueItems": true
+        }
+      ]
+    },
+    "CardField": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "integer",
+            "bool",
+            "enum",
+            "ref",
+            "bounded_set"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "fixed",
+            "instance",
+            "derived"
+          ]
+        },
+        "default": {
+          "$ref": "#/$defs/CardValue"
+        },
+        "enumValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "integerMin": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "integerMax": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "itemType": {
+          "enum": [
+            "integer",
+            "bool",
+            "enum",
+            "ref"
+          ]
+        },
+        "refKind": {
+          "enum": [
+            "match",
+            "player",
+            "region",
+            "flow",
+            "real_state",
+            "card",
+            "map",
+            "pawn",
+            "site_piece",
+            "die",
+            "marker",
+            "resource",
+            "location"
+          ]
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "minCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "writes": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "set",
+                "add",
+                "subtract",
+                "reset"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "resets": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/CardValue"
+          }
+        },
+        "derive": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "https://cardgame.local/rules-v1/0.2.8/expression.schema.json#/$defs/ExprNode"
+              },
+              "minItems": 1
+            },
+            "result": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^\\S+$"
+            }
+          },
+          "required": [
+            "nodes",
+            "result"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "derived"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "derive"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "default"
+                  ]
+                },
+                {
+                  "required": [
+                    "writes"
+                  ]
+                },
+                {
+                  "required": [
+                    "resets"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "default"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "derive"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "fixed"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "writes"
+                  ]
+                },
+                {
+                  "required": [
+                    "resets"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "integer"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bool"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "boolean"
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "enum"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bounded_set"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/CardAtom"
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/CardAtom"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "enum"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "bounded_set"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "itemType": {
+                        "const": "enum"
+                      }
+                    },
+                    "required": [
+                      "itemType"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "enumValues"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "enumValues"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "bounded_set"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "itemType": {
+                        "const": "ref"
+                      }
+                    },
+                    "required": [
+                      "itemType"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "refKind"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "refKind"
+                  ]
+                },
+                {
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "integer"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "bounded_set"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "itemType": {
+                        "const": "integer"
+                      }
+                    },
+                    "required": [
+                      "itemType"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": []
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "integerMin"
+                  ]
+                },
+                {
+                  "required": [
+                    "integerMax"
+                  ]
+                },
+                {
+                  "required": [
+                    "unit"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "bounded_set"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "properties": {
+                      "type": {
+                        "const": "bounded_set"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "itemType": {
+                        "const": "bounded_set"
+                      }
+                    },
+                    "required": [
+                      "itemType"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "itemType",
+              "maxCount"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "itemType"
+                  ]
+                },
+                {
+                  "required": [
+                    "minCount"
+                  ]
+                },
+                {
+                  "required": [
+                    "maxCount"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "refKind": {
+                    "const": "location"
+                  }
+                },
+                "required": [
+                  "refKind"
+                ]
+              },
+              {
+                "properties": {
+                  "nullable": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "nullable"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mapId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      },
+                      "locationId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      }
+                    },
+                    "required": [
+                      "mapId",
+                      "locationId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mapId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        },
+                        "locationId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        }
+                      },
+                      "required": [
+                        "mapId",
+                        "locationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "itemType": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "itemType"
+                ]
+              },
+              {
+                "properties": {
+                  "refKind": {
+                    "const": "location"
+                  }
+                },
+                "required": [
+                  "refKind"
+                ]
+              },
+              {
+                "properties": {
+                  "nullable": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "nullable"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mapId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        },
+                        "locationId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        }
+                      },
+                      "required": [
+                        "mapId",
+                        "locationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mapId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^\\S+$"
+                          },
+                          "locationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^\\S+$"
+                          }
+                        },
+                        "required": [
+                          "mapId",
+                          "locationId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "refKind": {
+                    "const": "location"
+                  }
+                },
+                "required": [
+                  "refKind"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "nullable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "object",
+                "properties": {
+                  "mapId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  },
+                  "locationId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  }
+                },
+                "required": [
+                  "mapId",
+                  "locationId"
+                ],
+                "additionalProperties": false
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "mapId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    },
+                    "locationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    }
+                  },
+                  "required": [
+                    "mapId",
+                    "locationId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "itemType": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "itemType"
+                ]
+              },
+              {
+                "properties": {
+                  "refKind": {
+                    "const": "location"
+                  }
+                },
+                "required": [
+                  "refKind"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "nullable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "mapId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    },
+                    "locationId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    }
+                  },
+                  "required": [
+                    "mapId",
+                    "locationId"
+                  ],
+                  "additionalProperties": false
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "mapId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      },
+                      "locationId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      }
+                    },
+                    "required": [
+                      "mapId",
+                      "locationId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "refKind": {
+                      "const": "location"
+                    }
+                  },
+                  "required": [
+                    "refKind"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "nullable": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "nullable"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "itemType": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "itemType"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "refKind": {
+                      "const": "location"
+                    }
+                  },
+                  "required": [
+                    "refKind"
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "nullable": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "nullable"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "refKind": {
+                      "const": "location"
+                    }
+                  },
+                  "required": [
+                    "refKind"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "properties": {
+                    "nullable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S+$"
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "itemType": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "itemType"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "refKind": {
+                      "const": "location"
+                    }
+                  },
+                  "required": [
+                    "refKind"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "properties": {
+                    "nullable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^\\S+$"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ref"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "nullable": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "nullable"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "not": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "itemType": {
+                "const": "integer"
+              }
+            },
+            "required": [
+              "itemType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "itemType": {
+                "const": "bool"
+              }
+            },
+            "required": [
+              "itemType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "boolean"
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "boolean"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "itemType": {
+                "const": "enum"
+              }
+            },
+            "required": [
+              "itemType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "itemType": {
+                "const": "ref"
+              }
+            },
+            "required": [
+              "itemType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "default": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "mapId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        },
+                        "locationId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "pattern": "^\\S+$"
+                        }
+                      },
+                      "required": [
+                        "mapId",
+                        "locationId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "resets": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "pattern": "^\\S+$"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mapId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^\\S+$"
+                          },
+                          "locationId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^\\S+$"
+                          }
+                        },
+                        "required": [
+                          "mapId",
+                          "locationId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "CardFormRules": {
+      "type": "object",
+      "properties": {
+        "initial": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S+$"
+              },
+              "to": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^\\S+$"
+              },
+              "set": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/CardValue"
+                }
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "initial",
+        "transitions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "semanticVersion",
+    "packageId",
+    "revision"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.2.8"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FlowDefinition"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/EventWithSegments"
+      }
+    },
+    "invocations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Invocation"
+      }
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "https://cardgame.local/rules-v1/0.2.8/presentation.schema.json#/$defs/Asset"
+      }
+    },
+    "presentation": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.8/presentation.schema.json#/$defs/Presentation"
+    },
+    "initialSetup": {
+      "type": "object",
+      "properties": {
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InitialCard"
+          }
+        }
+      }
+    },
+    "resultViews": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.2.0",
+  "document": {
+    "schemaVersion": "0.2.9",
+    "semanticVersion": "0.2.9",
+    "packageId": "demo-query-multi",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "real_state",
+        "id": "game",
+        "fields": [
+          "pc"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s2",
+          "s1",
+          "s3"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "qA",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "threshold",
+              "kind": "constant",
+              "type": {
+                "type": "integer"
+              },
+              "literal": {
+                "type": "integer",
+                "value": 2
+              }
+            },
+            {
+              "id": "pcv",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "game",
+              "readField": "pc"
+            },
+            {
+              "id": "cmp",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "ge",
+              "args": [
+                {
+                  "param": "a",
+                  "from": "pcv"
+                },
+                {
+                  "param": "b",
+                  "from": "threshold"
+                }
+              ]
+            },
+            {
+              "id": "retain-id",
+              "kind": "constant",
+              "type": {
+                "type": "integer"
+              },
+              "literal": {
+                "type": "integer",
+                "value": 5
+              }
+            },
+            {
+              "id": "again",
+              "kind": "read",
+              "type": {
+                "type": "integer"
+              },
+              "readFrom": "game",
+              "readField": "pc"
+            },
+            {
+              "id": "higher",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "ge",
+              "args": [
+                {
+                  "param": "a",
+                  "from": "again"
+                },
+                {
+                  "param": "b",
+                  "from": "retain-id"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "e-new",
+              "flow": "main",
+              "state": "s1",
+              "condition": "higher",
+              "target": "s2"
+            }
+          ]
+        }
+      },
+      {
+        "id": "qaNew",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "allow",
+              "kind": "constant",
+              "type": {
+                "type": "bool"
+              },
+              "literal": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          ],
+          "exits": [
+            {
+              "id": "go",
+              "flow": "main",
+              "state": "s2",
+              "condition": "allow",
+              "target": "s3"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [],
+    "invocations": [],
+    "presentation": {
+      "canvas": {
+        "width": 800,
+        "height": 600,
+        "extra": "keep"
+      },
+      "elements": [
+        {
+          "id": "a",
+          "kind": "region",
+          "x": 10.5,
+          "y": 2,
+          "width": 40,
+          "height": 30,
+          "zIndex": 1
+        }
+      ]
+    }
+  },
+  "materialImports": []
+}

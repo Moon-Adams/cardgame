@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/editor-material-appearance/1.0.0/layout-reference.schema.json",
+  "title": "布局物料牌面引用 1.0.0",
+  "$comment": "嵌入 Element.binding.appearance；用于作者指定预览的定义牌面，不表示实例朝向或查看授权。目标存在性由消费者语义校验。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "definitionRef",
+    "formId",
+    "faceId"
+  ],
+  "properties": {
+    "definitionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "material"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        }
+      }
+    },
+    "formId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "faceId": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    }
+  }
+}

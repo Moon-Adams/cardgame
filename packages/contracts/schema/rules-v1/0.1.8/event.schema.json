@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.8/event.schema.json",
+  "title": "S05 事件（EventDefinition / EventOccurrence）",
+  "$comment": "普通事件优先级默认 5；含跳转必填；正常出口为 5。冲突同级抽签、额度原子占用由 scheduler/competition 处理。",
+  "$defs": {
+    "EventDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "binding",
+        "priority",
+        "payment",
+        "result",
+        "control"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding": {
+          "type": "object"
+        },
+        "trigger": {
+          "type": "object"
+        },
+        "filter": {
+          "type": "object"
+        },
+        "condition": {
+          "type": "object"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "payment": {
+          "type": "array"
+        },
+        "result": {
+          "type": "array"
+        },
+        "control": {
+          "type": "object"
+        },
+        "quotas": {
+          "type": "array"
+        }
+      }
+    },
+    "EventOccurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "definitionRef",
+        "executionCursor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definitionRef": {
+          "$ref": "https://cardgame.local/rules-v1/0.1.8/identity.schema.json#/$defs/DefinitionRef"
+        },
+        "triggerRecord": {
+          "type": "object"
+        },
+        "params": {
+          "type": "object"
+        },
+        "deliveryInstances": {
+          "type": "array"
+        },
+        "dependencies": {
+          "type": "array"
+        },
+        "exitSet": {
+          "type": "array"
+        },
+        "frozenEligibility": {
+          "type": "object"
+        },
+        "quotaKeys": {
+          "type": "array"
+        },
+        "arbitration": {
+          "type": "object"
+        },
+        "executionCursor": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

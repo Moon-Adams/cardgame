@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/flow-start-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "flow-start/1"
+    },
+    "flowId": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "entryState": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?$"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S(?:.*\\S)?$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "states"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "startEvents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\S(?:.*\\S)?$"
+      },
+      "uniqueItems": true
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\S(?:.*\\S)?$"
+          },
+          "actors": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S(?:.*\\S)?$"
+            },
+            "uniqueItems": true
+          },
+          "input": {
+            "enum": [
+              "open",
+              "locked"
+            ]
+          },
+          "enterEvents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\S(?:.*\\S)?$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "actors",
+          "input",
+          "enterEvents"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "flowId",
+    "entryState",
+    "groups",
+    "startEvents",
+    "states"
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.0",
+    "semanticVersion": "0.2.0",
+    "packageId": "demo-method",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "real_state",
+        "id": "game",
+        "fields": [
+          "pc"
+        ]
+      },
+      {
+        "kind": "region",
+        "id": "table",
+        "fields": [
+          "members"
+        ],
+        "body": {
+          "capacities": {
+            "members": 8
+          }
+        }
+      },
+      {
+        "kind": "material",
+        "id": "a"
+      },
+      {
+        "kind": "material",
+        "id": "b"
+      },
+      {
+        "kind": "material",
+        "id": "c"
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s1",
+          "s2"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "q1",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "always",
+              "kind": "constant",
+              "type": {
+                "type": "bool"
+              },
+              "literal": {
+                "type": "bool",
+                "value": true
+              }
+            }
+          ],
+          "exits": [
+            {
+              "id": "go",
+              "flow": "main",
+              "state": "s1",
+              "condition": "always",
+              "target": "s2"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [
+      {
+        "id": "ev1",
+        "priority": 1,
+        "flowId": "main",
+        "binding": {
+          "state": "s1"
+        },
+        "control": {
+          "transition": "s2"
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "id": "flipB",
+        "flowId": "main",
+        "eventId": "ev1",
+        "receiverBinding": {
+          "instanceId": "table",
+          "kind": "region"
+        },
+        "methodBinding": {
+          "methodId": "Z.FACE"
+        },
+        "parameters": [
+          {
+            "member": "b"
+          },
+          {
+            "facing": "face_down"
+          }
+        ]
+      }
+    ]
+  },
+  "materialImports": []
+}

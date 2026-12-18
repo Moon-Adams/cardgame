@@ -1,0 +1,10 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "appearance.schema.json": "011a25f025c4fc256161ce62af306052ce11d5a27d3f0398300a25d70b3a0037",
+    "fixtures.json": "175fd59dcfcf1729a272cd232fed8d2ecd6e7b2dd3b713db3ee01c831e6a8e71",
+    "layout-reference.schema.json": "84d82988fff89ee7baa08434ee38b6dc2b2da302f8f7a363a68c9d45d03cfc45",
+    "version.json": "b7812e4a3012fd95574b802cff0818d342eac95c0546acc01b2aa39ecc0e4145"
+  },
+  "note": "发布后原字节保持；语义变更发布新版本。产品实现状态从独立验收索引读取。"
+}

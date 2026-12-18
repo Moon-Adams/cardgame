@@ -1,0 +1,79 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.0",
+    "semanticVersion": "0.2.0",
+    "packageId": "demo-collection",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "real_state",
+        "id": "game",
+        "fields": [
+          "pc"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s1",
+          "s2"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "q1",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "collection",
+              "kind": "constant",
+              "type": {
+                "type": "bounded_set",
+                "itemType": "integer"
+              },
+              "literal": {
+                "type": "bounded_set",
+                "value": [
+                  3,
+                  3
+                ]
+              }
+            },
+            {
+              "id": "equal",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "all_equal",
+              "args": [
+                {
+                  "param": "values",
+                  "from": "collection"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "e",
+              "flow": "main",
+              "state": "s1",
+              "condition": "equal",
+              "target": "s2"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [],
+    "invocations": []
+  },
+  "materialImports": []
+}

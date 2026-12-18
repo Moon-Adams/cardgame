@@ -1,0 +1,54 @@
+{
+  "format": "cardgame-material-package",
+  "formatVersion": "1.0.0",
+  "packageId": "playable-material-0.2.9",
+  "revision": 1,
+  "materials": [
+    {
+      "kind": "material",
+      "id": "token",
+      "body": {
+        "materialKind": "pawn",
+        "appearance": {
+          "version": "1.0.0",
+          "forms": [
+            {
+              "formId": "front",
+              "faces": [
+                {
+                  "faceId": "default",
+                  "style": {
+                    "imageAssetId": "pawn-front",
+                    "fontSize": 12
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "assets": [
+    {
+      "assetId": "pawn-front",
+      "packagePath": "assets/pawn.png",
+      "mediaType": "image/png",
+      "contentDigest": "sha256:9745170da0f15cbdcce53ac07a683922402e749ecb27572f829b41a3121d6f16"
+    }
+  ],
+  "files": [
+    {
+      "packagePath": "assets/pawn.png",
+      "mediaType": "image/png",
+      "contentDigest": "sha256:9745170da0f15cbdcce53ac07a683922402e749ecb27572f829b41a3121d6f16",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mPQazsIAAJbAXYK9nzKAAAAAElFTkSuQmCC"
+    }
+  ],
+  "dependencies": {
+    "methods": [],
+    "markers": [],
+    "events": [],
+    "definitions": []
+  }
+}

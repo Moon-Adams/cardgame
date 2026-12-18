@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.1/expression.schema.json",
+  "title": "EC-01 最小判定表达式与正常出口配置（常量 / 读取 / 工具调用）",
+  "$comment": "语义依据 新规则书/编辑器能力/01-判定与查询工具.md 与 02-流程编排与执行语义.md（EC-2026-11-21-v1）。本版发布三类节点（常量/读取/工具调用）、正常出口，以及 all/any 的两种输入形式：**有序子条件**（多个布尔参数，按声明顺序短路）与**布尔值集合**（单个集合参数）。不设任意脚本、动态插件或通用递归语言。",
+  "$defs": {
+    "SourceLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "readBasis": {
+      "enum": [
+        "committed_state",
+        "locked_input",
+        "history",
+        "plan_state"
+      ]
+    },
+    "nodeKind": {
+      "enum": [
+        "constant",
+        "read",
+        "tool"
+      ]
+    },
+    "toolId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "稳定语义标识；必须在 tool-catalog.json 中声明。"
+    },
+    "ArgRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "param": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "前序节点 id。"
+        },
+        "literal": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.1/value.schema.json#/$defs/TypedValue"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "from"
+          ]
+        },
+        {
+          "required": [
+            "literal"
+          ]
+        }
+      ]
+    },
+    "ExprNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/nodeKind"
+        },
+        "type": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.1/value.schema.json#/$defs/ValueTypeDecl"
+        },
+        "tool": {
+          "$ref": "#/$defs/toolId"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArgRef"
+          }
+        },
+        "literal": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.1/value.schema.json#/$defs/TypedValue"
+        },
+        "readFrom": {
+          "type": "string",
+          "minLength": 1,
+          "description": "读取节点的来源对象引用。"
+        },
+        "readField": {
+          "type": "string",
+          "minLength": 1,
+          "description": "读取节点读取的字段名。"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceLocation"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tool"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "tool"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "constant"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "literal"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "read"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "readFrom",
+              "readField"
+            ]
+          }
+        }
+      ]
+    },
+    "FlowExit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "flow",
+        "state",
+        "condition",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flow": {
+          "type": "string",
+          "minLength": 1,
+          "description": "所属流程定义。"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "description": "判定所在的实状态**定义**引用；运行实例身份另行保存，二者不混用。"
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "条件节点 id；其类型必须是 bool。四值牌型关系须先经显式结果选择转布尔。"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "目标实状态定义引用。"
+        },
+        "isElse": {
+          "type": "boolean",
+          "default": false,
+          "description": "表示本次其余普通出口条件均为正常 false；无隐式优先权，其他出口出错时 else 也不成立。"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceLocation"
+        }
+      }
+    },
+    "ExpressionGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "nodes"
+      ],
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/readBasis"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExprNode"
+          }
+        },
+        "exits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlowExit"
+          }
+        }
+      }
+    },
+    "variadicTool": {
+      "description": "变长逻辑工具（all/any）。两种互斥形式：①有序子条件——多个 arguments，每个引用一个布尔节点，运行按**声明顺序**求值并短路；未执行子式不产生运行错误，但仍须通过静态检查。②布尔值集合——单个 arguments，参数是布尔集合（bounded_set 或布尔列表）。",
+      "oneOf": [
+        {
+          "description": "有序子条件（至少两项）",
+          "properties": {
+            "tool": {
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/ArgRef"
+              }
+            }
+          },
+          "required": [
+            "tool",
+            "args"
+          ]
+        },
+        {
+          "description": "布尔值集合",
+          "properties": {
+            "tool": {
+              "enum": [
+                "all",
+                "any"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "$ref": "#/$defs/ArgRef"
+              }
+            }
+          },
+          "required": [
+            "tool",
+            "args"
+          ]
+        }
+      ]
+    }
+  }
+}

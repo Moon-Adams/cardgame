@@ -1,0 +1,3 @@
+jsonschema[format]==4.25.0
+# P0 rule-content identifier candidate tooling; not an authoritative VM choice.
+rfc8785==0.1.4

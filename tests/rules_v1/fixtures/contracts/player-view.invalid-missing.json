@@ -1,0 +1,5 @@
+{
+  "matchId": "m1",
+  "observerRef": {"matchId": "m1", "kind": "player", "instanceId": "p1"},
+  "viewGeneration": 0
+}

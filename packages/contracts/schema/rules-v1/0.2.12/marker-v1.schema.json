@@ -1,0 +1,705 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/marker-v1.schema.json",
+  "title": "R4 E05c marker definitions, calls, runtime index rows and committed changes",
+  "$comment": "marker/1 with 0.2.12. Select a named $defs entry. Runtime validates identity, policy, lookup and replay.",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "PositiveCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "MarkerRef": {
+      "allOf": [
+        {
+          "$ref": "https://cardgame.local/rules-v1/0.2.12/identity.schema.json#/$defs/ObjectRef"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "marker"
+            }
+          }
+        }
+      ]
+    },
+    "AttachmentTarget": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/identity.schema.json#/$defs/HostRef"
+    },
+    "AttachmentKind": {
+      "$ref": "https://cardgame.local/rules-v1/0.2.12/identity.schema.json#/$defs/objectKind"
+    },
+    "ParameterValue": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      ]
+    },
+    "Parameters": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/Id"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/ParameterValue"
+      },
+      "maxProperties": 64
+    },
+    "TimerPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timerId",
+        "duration"
+      ],
+      "properties": {
+        "timerId": {
+          "$ref": "#/$defs/Id"
+        },
+        "duration": {
+          "$ref": "#/$defs/Count"
+        }
+      }
+    },
+    "EndAction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "required"
+      ],
+      "properties": {
+        "eventId": {
+          "$ref": "#/$defs/Id"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "MarkerRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definitionId",
+        "repeat",
+        "defaults",
+        "endOnExhaustion"
+      ],
+      "properties": {
+        "definitionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "repeat": {
+          "enum": [
+            "multiple",
+            "keep",
+            "replace"
+          ]
+        },
+        "defaults": {
+          "$ref": "#/$defs/Parameters"
+        },
+        "maxUses": {
+          "$ref": "#/$defs/PositiveCount"
+        },
+        "endOnExhaustion": {
+          "type": "boolean"
+        },
+        "timer": {
+          "$ref": "#/$defs/TimerPolicy"
+        },
+        "endAction": {
+          "$ref": "#/$defs/EndAction"
+        }
+      }
+    },
+    "AuthorMarkers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "rules"
+      ],
+      "properties": {
+        "version": {
+          "const": "marker/1"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MarkerRule"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "CompiledRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "attachmentKinds",
+        "defaultUses"
+      ],
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/MarkerRule"
+        },
+        "attachmentKinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttachmentKind"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "defaultUses": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "CompiledMarkers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "sourcePath",
+        "rules"
+      ],
+      "properties": {
+        "kind": {
+          "const": "marker/1"
+        },
+        "sourcePath": {
+          "const": "/initialSetup/markerRules"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CompiledRule"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "GrantCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "markerDef",
+        "params"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/AttachmentTarget"
+        },
+        "markerDef": {
+          "$ref": "#/$defs/Id"
+        },
+        "params": {
+          "$ref": "#/$defs/Parameters"
+        }
+      }
+    },
+    "CountCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "markerRef",
+        "count"
+      ],
+      "properties": {
+        "markerRef": {
+          "$ref": "#/$defs/MarkerRef"
+        },
+        "count": {
+          "$ref": "#/$defs/PositiveCount"
+        },
+        "operation": {
+          "enum": [
+            "consume",
+            "replenish"
+          ],
+          "default": "consume"
+        }
+      }
+    },
+    "ReattachCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/AttachmentTarget"
+        }
+      }
+    },
+    "Cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrenceId",
+        "nodeId"
+      ],
+      "properties": {
+        "occurrenceId": {
+          "$ref": "#/$defs/Id"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/Id"
+        },
+        "sourceRef": {
+          "$ref": "https://cardgame.local/rules-v1/0.2.12/identity.schema.json#/$defs/ObjectRef"
+        }
+      }
+    },
+    "ExpiryNotice": {
+      "allOf": [
+        {
+          "$ref": "https://cardgame.local/rules-v1/0.2.12/host-lifecycle-v1.schema.json#/$defs/Notice"
+        },
+        {
+          "properties": {
+            "hostRef": {
+              "properties": {
+                "kind": {
+                  "const": "material"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "MarkerInstance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "markerRef",
+        "definitionId",
+        "host",
+        "grantedBy",
+        "params",
+        "remaining",
+        "expiry"
+      ],
+      "properties": {
+        "markerRef": {
+          "$ref": "#/$defs/MarkerRef"
+        },
+        "definitionId": {
+          "$ref": "#/$defs/Id"
+        },
+        "host": {
+          "$ref": "#/$defs/AttachmentTarget"
+        },
+        "grantedBy": {
+          "$ref": "#/$defs/Cause"
+        },
+        "params": {
+          "$ref": "#/$defs/Parameters"
+        },
+        "remaining": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expiry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExpiryNotice"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "EndRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "cancelledTimers",
+        "releases"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "depleted",
+            "deadline",
+            "removed",
+            "replaced",
+            "ancestorEnded",
+            "matchEnded"
+          ]
+        },
+        "cancelledTimers": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://cardgame.local/rules-v1/0.2.12/host-lifecycle-v1.schema.json#/$defs/TimerState"
+              },
+              {
+                "properties": {
+                  "status": {
+                    "const": "cancelled"
+                  },
+                  "hostRef": {
+                    "properties": {
+                      "kind": {
+                        "const": "material"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "releases": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "https://cardgame.local/rules-v1/0.2.12/host-lifecycle-v1.schema.json#/$defs/Release"
+              },
+              {
+                "properties": {
+                  "reason": {
+                    "const": "end"
+                  },
+                  "hostRef": {
+                    "properties": {
+                      "kind": {
+                        "const": "material"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "endWorkId": {
+          "$ref": "#/$defs/Id"
+        },
+        "notice": {
+          "$ref": "#/$defs/ExpiryNotice"
+        }
+      },
+      "if": {
+        "properties": {
+          "reason": {
+            "const": "deadline"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "notice"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "notice"
+          ]
+        }
+      }
+    },
+    "Change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "previous",
+        "current"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "grant",
+            "consume",
+            "replenish",
+            "reattach",
+            "write",
+            "schedule",
+            "end"
+          ]
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerInstance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MarkerInstance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end": {
+          "$ref": "#/$defs/EndRecord"
+        },
+        "remainingBefore": {
+          "$ref": "#/$defs/Count"
+        },
+        "remainingAfter": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "grant"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              },
+              "current": {
+                "$ref": "#/$defs/MarkerInstance"
+              }
+            },
+            "not": {
+              "required": [
+                "end"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "end"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/MarkerInstance"
+              },
+              "current": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "end"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "consume"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/MarkerInstance"
+              }
+            },
+            "if": {
+              "properties": {
+                "current": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "end"
+              ],
+              "properties": {
+                "end": {
+                  "properties": {
+                    "reason": {
+                      "const": "depleted"
+                    }
+                  }
+                },
+                "remainingAfter": {
+                  "const": 0
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "end"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "replenish",
+                  "reattach",
+                  "write",
+                  "schedule"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/MarkerInstance"
+              },
+              "current": {
+                "$ref": "#/$defs/MarkerInstance"
+              }
+            },
+            "not": {
+              "required": [
+                "end"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "consume",
+                  "replenish"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "remainingBefore",
+              "remainingAfter"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "remainingBefore"
+                  ]
+                },
+                {
+                  "required": [
+                    "remainingAfter"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SegmentReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiptId",
+        "matchId",
+        "segmentId",
+        "attemptId",
+        "changes"
+      ],
+      "properties": {
+        "receiptId": {
+          "$ref": "#/$defs/Id"
+        },
+        "matchId": {
+          "$ref": "#/$defs/Id"
+        },
+        "segmentId": {
+          "$ref": "#/$defs/Id"
+        },
+        "attemptId": {
+          "$ref": "#/$defs/Id"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cause",
+              "change"
+            ],
+            "properties": {
+              "cause": {
+                "$ref": "#/$defs/Cause"
+              },
+              "change": {
+                "$ref": "#/$defs/Change"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

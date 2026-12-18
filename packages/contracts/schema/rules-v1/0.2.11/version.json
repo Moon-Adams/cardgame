@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "0.2.11",
+  "semanticVersion": "0.2.11",
+  "machineVersion": "0.2.11",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "editorCapability": "EC-2026-11-21-v1",
+  "status": "candidate",
+  "frozen": false,
+  "supersedes": "0.2.10",
+  "note": "Positive per-package automatic chain step budget. Compilation resolves the omitted limit to 1000; the locked selection read from 0.2.10 is retained."
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.4/compiled-package.schema.json",
+  "title": "S02 编译产物 CompiledPackage",
+  "$comment": "首版骨架。definitionIndex/methodBindings/flowIndex/eventIndex/readPlans/budgets/sourceMap 的详细结构与摘要在 TASK-02/05 冻结。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "semanticVersion",
+    "packageId",
+    "authorDigest",
+    "compilerVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        "0.1.0",
+        "0.1.1",
+        "0.1.3",
+        "0.1.4"
+      ]
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorDigest": {
+      "$comment": "固定输入摘要（作者包内容哈希）。",
+      "type": "string",
+      "minLength": 1
+    },
+    "compilerVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilityProfile": {
+      "type": "object"
+    },
+    "definitionIndex": {
+      "type": "object"
+    },
+    "methodBindings": {
+      "type": "array"
+    },
+    "flowIndex": {
+      "type": "object"
+    },
+    "eventIndex": {
+      "type": "object"
+    },
+    "readPlans": {
+      "type": "array"
+    },
+    "budgets": {
+      "type": "object"
+    },
+    "sourceMap": {
+      "type": "object"
+    }
+  }
+}

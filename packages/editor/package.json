@@ -1,0 +1,21 @@
+{
+  "name": "@cardgame/editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cardgame R4 可视化编辑器（rules-v1）。",
+  "exports": {
+    "./rules-v1": "./src/rules-v1/index.ts"
+  },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "node ../../node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cardgame/project-model": "file:../project-model"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.3"
+  }
+}

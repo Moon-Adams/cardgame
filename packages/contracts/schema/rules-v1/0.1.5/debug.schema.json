@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.5/debug.schema.json",
+  "title": "S08 编辑器调试会话（DebugSession / DebugCommand / DebugTrace）",
+  "$comment": "暂停时机保证一个完整事件的语义；调试权限由编辑器会话配置。",
+  "$defs": {
+    "DebugCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "start",
+            "pause",
+            "continue",
+            "step_event",
+            "stop",
+            "restart",
+            "set_breakpoints"
+          ]
+        },
+        "breakpoints": {
+          "type": "array"
+        }
+      }
+    },
+    "DebugTrace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "events": {
+          "type": "array"
+        },
+        "methods": {
+          "type": "array"
+        },
+        "before": {
+          "type": "object"
+        },
+        "after": {
+          "type": "object"
+        },
+        "segmentResult": {
+          "type": "object"
+        },
+        "sourceRef": {
+          "type": "object"
+        }
+      }
+    },
+    "DebugSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionId",
+        "matchId",
+        "status"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packageRef": {
+          "type": "object"
+        },
+        "initialSetupRef": {
+          "type": "string"
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "idle",
+            "running",
+            "paused",
+            "stopped",
+            "failed"
+          ]
+        },
+        "breakpoints": {
+          "type": "array"
+        },
+        "cursor": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

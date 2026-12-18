@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cardgame:region-removal:1",
+  "title": "initialSetup.regionRemoval",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "region-removal/1"
+    }
+  },
+  "required": [
+    "version"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Z.REMOVE": {
+      "type": "object",
+      "properties": {
+        "disposition": {
+          "const": "empty"
+        }
+      },
+      "required": [
+        "disposition"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "format": "cardgame-project",
+  "formatVersion": "1.0.0",
+  "status": "design_published",
+  "implemented": false,
+  "verified": false,
+  "decision": "EC-ASSET-FILE-20261124-v1",
+  "scope": "EC-NEXT-37工程文件与本地图片内容；规则文档仍使用原rules-v1版本",
+  "schema": "project-file.schema.json"
+}

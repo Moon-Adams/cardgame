@@ -1,0 +1,12 @@
+{
+  "name": "cardgame",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cardgame R4 通用规则编辑器、内置调试 VM 与通用游玩平台（开发根，仅声明类型检查等开发工具；前端包在各自目录声明自身依赖）。",
+  "scripts": {
+    "typecheck:smoke": "node node_modules/typescript/lib/tsc.js --noEmit --strict tools/typecheck-smoke/valid.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.7.3"
+  }
+}

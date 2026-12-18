@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.9/invocation.schema.json",
+  "title": "S04 输入契约（InvocationSpec / InvocationRequest / InputReceipt）",
+  "$comment": "可信 Principal 由会话层提供。status 待收集/已接纳/已拒收等最终枚举在冻结时固定。",
+  "$defs": {
+    "InvocationSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "receiverBinding",
+        "methodBinding",
+        "parameters"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actorSelector": {
+          "type": "object"
+        },
+        "receiverBinding": {
+          "$ref": "https://cardgame.local/rules-v1/0.1.9/identity.schema.json#/$defs/ObjectRef"
+        },
+        "methodBinding": {
+          "type": "object"
+        },
+        "parameters": {
+          "type": "array"
+        },
+        "admission": {
+          "type": "object"
+        },
+        "payment": {
+          "type": "object"
+        },
+        "result": {
+          "type": "object"
+        },
+        "presentation": {
+          "type": "object"
+        }
+      }
+    },
+    "InvocationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestId",
+        "matchId",
+        "stateInstance",
+        "invocationSpecId",
+        "inputVersion",
+        "viewGeneration"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stateInstance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "batchId": {
+          "type": "string"
+        },
+        "inputVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "invocationSpecId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "type": "object"
+        },
+        "viewGeneration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "InputReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestId",
+        "status"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "accepted",
+            "rejected",
+            "conflict",
+            "expired"
+          ]
+        },
+        "acceptedVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "publicReason": {
+          "type": "string"
+        },
+        "executionRef": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

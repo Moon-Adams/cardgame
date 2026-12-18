@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>同设备试玩 · 玩家</title>
+<style>
+  body { font: 15px/1.6 system-ui, "Segoe UI", sans-serif; margin: 32px auto;
+         max-width: 640px; color: #1c1c1e; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .hint { color: #666; font-size: 13px; }
+  .card { border: 1px solid #d8d8dc; border-radius: 10px; padding: 18px;
+          margin-top: 16px; }
+  .big { font-size: 40px; font-weight: 600; letter-spacing: 2px; }
+  button { font: inherit; padding: 8px 18px; border-radius: 8px;
+           border: 1px solid #b9b9c0; background: #fff; cursor: pointer; }
+  button.primary { background: #0b6bcb; border-color: #0b6bcb; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .choices { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+  .choice { padding: 14px 22px; border: 1px solid #b9b9c0; border-radius: 10px;
+            background: #fff; cursor: pointer; font-size: 22px; }
+  .choice[aria-pressed="true"] { border-color: #0b6bcb; box-shadow: 0 0 0 2px #cfe3fa; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td { padding: 6px 14px 6px 0; }
+  td.value { font-weight: 600; }
+  #notice { min-height: 22px; color: #b3261e; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>同设备试玩</h1>
+<div class="hint">这台设备一次只给一个人看。请把屏幕交给提示中的那位玩家。</div>
+<div id="notice"></div>
+<div id="stage" class="card">正在连接…</div>
+<script>
+/**
+ * 同设备双人试玩 · **玩家页面**。
+ *
+ * 契约 `local-player-handoff-v1.json`：
+ * - 只持**不透明** `playHandle`（从 `?h=` 读；页面不碰会话、不碰工程）；
+ * - 只调用**玩家路由** `POST /api/local-player`；
+ * - 相位：`handoff` → `choose` / `result` → `closed`；
+ * - **接手前只看到交接提示**（不显示任何人的牌或结果）。
+ *
+ * 页面**刻意**不保存任何调试信息：它拿到的回复里也没有。
+ */
+(() => {
+  const stage = document.getElementById("stage");
+  const notice = document.getElementById("notice");
+  let requestSeq = 0;
+  let last = null;
+  let picked = "";
+  let busy = false;
+
+  /**
+   * 句柄的**唯一来源**是 URL 的 `h`（`?h=<不透明串>`）。
+   *
+   * 我第一版另存了一个 `currentHandle` 变量，于是出现"两套状态" ——
+   * 提交后句柄换了、`call()` 还在用旧的。**一个来源**就不会有这个错。
+   */
+  const handleOf = () =>
+    new URLSearchParams(location.search).get("h") ?? "";
+
+  const say = (text) => { notice.textContent = text ?? ""; };
+
+  /**
+   * 把新句柄写回 URL（换人时宿主给 `nextHandle`），不改页面其它状态。
+   *
+   * **空值 = 清掉**（不是"什么都不做"）。C311 报的正是这一点：
+   * 终局之后句柄已失效，地址栏却还带着它 —— 我原来的 `if (!next) return`
+   * 把"清空"当成了"没有新值"，于是那条失效的 `h` 一直留在 URL 上。
+   */
+  function adoptHandle(next) {
+    const url = new URL(location.href);
+    const current = url.searchParams.get("h");
+    if (next === undefined || next === current) return;
+    if (next === "") url.searchParams.delete("h");
+    else url.searchParams.set("h", next);
+    history.replaceState(null, "", url.toString());
+  }
+
+  async function call(operation, args = {}) {
+    requestSeq += 1;
+    const response = await fetch("/api/local-player", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        playHandle: handleOf(),
+        requestId: `p${requestSeq}`,
+        operation,
+        args,
+      }),
+    });
+    return await response.json();
+  }
+
+  function seatLabel(seat) {
+    return seat === "" ? "（无）" : seat;
+  }
+
+  function render() {
+    stage.textContent = "";
+    // **C311**：「没有句柄」有两种意思，界面完全不同 ——
+    // ① 这一页本来就没被正确打开（缺链接）→ 让作者重新生成；
+    // ② **这一局已经结束、句柄已作废** → 结束页（要有回作者的按钮）。
+    // 结束之后我会主动把 `h` 清掉，所以必须**先**认第②种。
+    if (last && last.ok && last.phase === "closed") {
+      renderClosed();
+      return;
+    }
+    if (handleOf() === "") {
+      const p = document.createElement("p");
+      p.textContent = "缺交接链接。请让作者在「同设备试玩」里重新生成。";
+      stage.append(p);
+      return;
+    }
+    if (!last || !last.ok) {
+      const p = document.createElement("p");
+      p.textContent = last && last.error
+        ? last.error
+        : "这个交接已失效（设备已交给下一位）。";
+      stage.append(p);
+      return;
+    }
+    const progress = last.progress ?? { submitted: 0, total: 0 };
+
+    // ---- 交接：**只**显示席位与公开进度 ----
+    if (last.phase === "handoff") {
+      const who = document.createElement("div");
+      who.className = "big";
+      who.textContent = seatLabel(last.seat);
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = `已交 ${progress.submitted}/${progress.total} —— `
+        + `请把设备交给 ${seatLabel(last.seat)}，由本人确认接手。`;
+      const button = document.createElement("button");
+      button.className = "primary";
+      button.textContent = `我是 ${seatLabel(last.seat)}，接手`;
+      button.addEventListener("click", () => send("take"));
+      stage.append(who, hint, button);
+      return;
+    }
+
+    // ---- 选牌：只显示**本席位**的候选 ----
+    if (last.phase === "choose") {
+      const who = document.createElement("p");
+      who.innerHTML = `轮到 <b>${seatLabel(last.seat)}</b> 选牌`
+        + `　<span class="hint">已交 ${progress.submitted}/${progress.total}</span>`;
+      const row = document.createElement("div");
+      row.className = "choices";
+      const choices = Array.isArray(last.choices) ? last.choices : [];
+      for (const card of choices) {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.textContent = card;
+        button.setAttribute("aria-pressed", String(card === picked));
+        button.addEventListener("click", () => { picked = card; render(); });
+        row.append(button);
+      }
+      const submit = document.createElement("button");
+      submit.className = "primary";
+      submit.textContent = "交这张牌";
+      submit.disabled = picked === "" || busy;
+      submit.addEventListener("click", () => {
+        send("submit", {
+          cardId: picked,
+          roundId: last.roundId,
+          roundGeneration: last.roundGeneration,
+        });
+      });
+      stage.append(who, row, submit);
+      return;
+    }
+
+    // ---- 结果：只显示**本席位**该看到的行 ----
+    if (last.phase === "result") {
+      const who = document.createElement("p");
+      who.innerHTML = `<b>${seatLabel(last.seat)}</b> 的结论`;
+      stage.append(who);
+      const rows = Array.isArray(last.resultRows) ? last.resultRows : [];
+      if (rows.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "hint";
+        empty.textContent = "这一局没有要显示给你的字段。";
+        stage.append(empty);
+      } else {
+        const table = document.createElement("table");
+        for (const one of rows) {
+          const tr = document.createElement("tr");
+          const label = document.createElement("td");
+          label.textContent = one.label;
+          const value = document.createElement("td");
+          value.className = "value";
+          value.textContent = String(one.value);
+          tr.append(label, value);
+          table.append(tr);
+        }
+        stage.append(table);
+      }
+      const next = document.createElement("button");
+      next.textContent = "看完了，交给下一位";
+      next.addEventListener("click", () => handOver());
+      stage.append(next);
+      return;
+    }
+
+    // ---- 结束 ----
+    renderClosed();
+  }
+
+  // 清除交接地址后直接显示结束页。原工程可能在桌面窗口，也可能在网页编辑器。
+  function renderClosed() {
+    adoptHandle("");
+    const done = document.createElement("p");
+    done.textContent = "本局结束。请把设备交回作者。在原来的编辑器中点「同设备试玩」，确认后即可重新开局。";
+    const actions = document.createElement("div");
+    actions.className = "choices";
+    // 只关闭玩家页。跳到站点首页会打开其他工程。
+    const back = document.createElement("button");
+    back.className = "primary";
+    back.textContent = "回作者开新局";
+    back.addEventListener("click", () => {
+      window.close();
+      say("请关闭此页，回到启动试玩的规则编辑器窗口或网页。");
+    });
+    actions.append(back);
+    stage.append(done, actions);
+  }
+
+  async function send(operation, args = {}) {
+    if (busy) return;
+    busy = true;
+    say("");
+    try {
+      const reply = await call(operation, args);
+      if (!reply.ok) {
+        say(reply.error ?? "没成功");
+        // 被拒时**重新读一次当前状态**（别把旧画面当成现在）
+        const fresh = await call("view");
+        if (fresh.ok) last = fresh;
+      } else {
+        last = reply;
+        if (operation === "submit") picked = "";
+        // **`take` 之后要再读一次** —— 契约里 `take` 只回
+        // `phase/seat/progress/nextHandle`，**不带 `choices`/`resultRows`**。
+        // 拿它的回包当"当前状态"就会渲染出"轮到某人选牌但没有候选"。
+        // 这是"用动作回包当当前状态"的老毛病（304 里踩过），
+        // 当前状态一律**再读一次**。
+        if (operation === "take") {
+          const fresh = await call("view");
+          if (fresh.ok) last = fresh;
+        }
+      }
+    } catch (error) {
+      say("连不上本地服务：" + (error && error.message ? error.message : error));
+    } finally {
+      busy = false;
+      // 换人时句柄会变 —— 只改 URL，再按当前状态重画
+      if (last && last.nextHandle) adoptHandle(last.nextHandle);
+      render();
+    }
+  }
+
+  /**
+   * 结果看完、交给下一位：换到宿主给的新句柄后**重读一次**。
+   *
+   * 不刷新整页也可以，但**必须重读** —— 否则画面还是上一位的结论，
+   * 而下一位接手时本该先看到交接屏。
+   */
+  async function handOver() {
+    // **交给下一位要由服务端换句柄**：页面的 `nextHandle` 属于**当前**持有人，
+    // 沿用它等于把设备又交回给他自己（实测第二位看到的仍是第一位的结论）。
+    if (busy) return;
+    busy = true;
+    say("");
+    try {
+      const reply = await call("passResult", {});
+      if (!reply.ok) {
+        say(reply.error ?? "没换成");
+      } else if (reply.phase === "closed") {
+        // **C310 / QA-LOCALPLAY-END01**：终局了就直接进结束页。
+        //
+        // 我原来一律"换句柄 + 再 view 一次"，但 closed 时宿主已经把句柄清空，
+        // 那次 `view` 必然拿到 `staleHandle` —— `last` 不更新，页面就**停在
+        // 上一位的结论**上（实测：后端回 closed、界面还显示"看完了，交给下一位"）。
+        // 终局没有"下一步"，直接拿这次回复渲染。
+        adoptHandle("");
+        picked = "";
+        last = reply;
+      } else {
+        if (reply.nextHandle) adoptHandle(reply.nextHandle);
+        picked = "";
+        const fresh = await call("view");
+        if (fresh.ok) last = fresh;
+      }
+    } catch (error) {
+      say("连不上本地服务：" + (error && error.message ? error.message : error));
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  async function refresh() {
+    if (handleOf() === "") { render(); return; }
+    try {
+      last = await call("view");
+    } catch (error) {
+      say("连不上本地服务：" + (error && error.message ? error.message : error));
+    }
+    render();
+  }
+
+  // 首次进入：读一次当前状态
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "0.2.0",
+  "semanticVersion": "0.2.0",
+  "machineVersion": "0.2.0",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "editorCapability": "EC-2026-11-21-v1",
+  "status": "candidate",
+  "frozen": false,
+  "supersedes": "0.1.9",
+  "note": "EC-01 最小判定表达式与正常出口配置（常量/读取/工具调用）。0.1.0—0.1.9 原字节保持不变；本版未经独立验收，冻结须另行发布。仅追加表达式与出口，未改动既有对象、方法目录与提交语义；queries/patterns/flows/events 的完整类型化不在本版范围。"
+}

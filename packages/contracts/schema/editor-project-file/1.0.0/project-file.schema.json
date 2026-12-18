@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/editor-project-file/1.0.0/project-file.schema.json",
+  "title": "编辑器可携带工程文件 1.0.0",
+  "$comment": "文件容器设计契约。document仍按自身rules-v1版本经原服务校验；文件摘要、图片解码与资产引用一致性由工程文件入口核验。此结构不作为运行请求载荷。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "formatVersion", "document", "files"],
+  "properties": {
+    "format": {"const": "cardgame-project"},
+    "formatVersion": {"const": "1.0.0"},
+    "document": {"type": "object"},
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["packagePath", "mediaType", "contentDigest", "dataBase64"],
+        "properties": {
+          "packagePath": {"type": "string", "minLength": 1},
+          "mediaType": {"enum": ["image/png", "image/jpeg"]},
+          "contentDigest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "dataBase64": {"type": "string", "minLength": 1, "contentEncoding": "base64"}
+        }
+      }
+    }
+  }
+}

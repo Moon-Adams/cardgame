@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/marker-methods-v1.schema.json",
+  "title": "marker/1 method extension",
+  "$ref": "https://cardgame.local/rules-v1/0.2.12/marker-v1.schema.json#/$defs/CountCall",
+  "x-methods": [
+    {
+      "methodId": "T.MARKER_COUNT",
+      "version": "0.1.2",
+      "receiverType": "material",
+      "parameters": [
+        {
+          "name": "markerRef",
+          "type": "objectRef"
+        },
+        {
+          "name": "count",
+          "type": "integer"
+        },
+        {
+          "name": "operation",
+          "type": "enum<consume,replenish>",
+          "optional": true
+        }
+      ],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "count_range",
+        "valid_marker"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": "remaining"
+        }
+      ],
+      "runtimeWrites": [],
+      "facts": [
+        "marker_count_changed"
+      ],
+      "failures": [
+        "查询失败给定位诊断；写入失败恢复本段，已提交支付保持；恢复按原身份及新尝试"
+      ],
+      "delegatedCalls": [],
+      "presentation": {
+        "label": "消耗或补充标记次数"
+      }
+    }
+  ]
+}

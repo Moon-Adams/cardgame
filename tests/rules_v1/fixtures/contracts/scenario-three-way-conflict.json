@@ -1,0 +1,22 @@
+{
+  "input": {
+    "checkpointRecords": [{"id": "r-a"}, {"id": "r-b"}, {"id": "r-c"}],
+    "snapshotRevision": 10,
+    "subscriptions": [{"id": "sub1"}],
+    "quotas": {"unlimited": true},
+    "arbitrationRng": {"cursor": 0, "firstPick": "a"}
+  },
+  "output": {
+    "competitionBatch": {
+      "id": "batch-1",
+      "snapshotRevision": 10,
+      "candidates": [
+        {"id": "a", "depends": ["s0"], "exits": ["s1"]},
+        {"id": "b", "depends": ["s1", "s2"], "exits": []},
+        {"id": "c", "depends": ["s0"], "exits": ["s2"]}
+      ],
+      "decisions": [{"selected": ["a", "c"], "rejected": ["b"]}],
+      "executionOrder": ["a", "c"]
+    }
+  }
+}

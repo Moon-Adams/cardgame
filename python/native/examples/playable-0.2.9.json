@@ -1,0 +1,138 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.9",
+    "semanticVersion": "0.2.9",
+    "packageId": "playable-0.2.9",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "region",
+        "id": "table"
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "tie"
+        ]
+      }
+    ],
+    "initialSetup": {
+      "cards": [],
+      "materials": [
+        {
+          "id": "pawnA",
+          "definitionId": "token"
+        }
+      ],
+      "placements": [
+        {
+          "member": "pawnA",
+          "region": "table",
+          "facing": "face_down"
+        }
+      ]
+    },
+    "events": [
+      {
+        "id": "qaFace",
+        "priority": 1,
+        "flowId": "main",
+        "binding": {
+          "state": "tie"
+        },
+        "control": {
+          "transition": "tie"
+        },
+        "segments": {
+          "paymentInvocationIds": [],
+          "resultInvocationIds": [
+            "qaFaceOp"
+          ]
+        }
+      }
+    ],
+    "invocations": [
+      {
+        "id": "qaFaceOp",
+        "flowId": "main",
+        "eventId": "qaFace",
+        "receiverBinding": {
+          "instanceId": "table",
+          "kind": "region"
+        },
+        "methodBinding": {
+          "methodId": "Z.FACE"
+        },
+        "parameters": [
+          {
+            "member": "pawnA"
+          },
+          {
+            "facing": "face_up"
+          }
+        ]
+      }
+    ],
+    "queries": []
+  },
+  "materialImports": [
+    {
+      "packageId": "playable-material-0.2.9",
+      "revision": 1,
+      "materials": [
+        {
+          "kind": "material",
+          "id": "token",
+          "body": {
+            "materialKind": "pawn",
+            "appearance": {
+              "version": "1.0.0",
+              "forms": [
+                {
+                  "formId": "front",
+                  "faces": [
+                    {
+                      "faceId": "default",
+                      "style": {
+                        "imageAssetId": "pawn-front",
+                        "fontSize": 12
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "assets": [
+        {
+          "assetId": "pawn-front",
+          "packagePath": "assets/pawn.png",
+          "mediaType": "image/png",
+          "contentDigest": "sha256:9745170da0f15cbdcce53ac07a683922402e749ecb27572f829b41a3121d6f16"
+        }
+      ],
+      "files": [
+        {
+          "packagePath": "assets/pawn.png",
+          "mediaType": "image/png",
+          "contentDigest": "sha256:9745170da0f15cbdcce53ac07a683922402e749ecb27572f829b41a3121d6f16",
+          "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mPQazsIAAJbAXYK9nzKAAAAAElFTkSuQmCC"
+        }
+      ],
+      "dependencies": {
+        "methods": [],
+        "markers": [],
+        "events": [],
+        "definitions": []
+      },
+      "importId": "f1b7d54b-2832-4293-8965-7ced12e4f39e",
+      "contentDigest": "sha256:c2eb84d2f514e85371b3265da54c05f5863180c349bd118b73ea55a3bf499b3d"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+deepseek.local.json
+
+# Python caches and generated test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Workspace-local Python environment
+.venv/
+
+# Node development tooling (typescript etc.)
+node_modules/
+
+# Local team browser dependencies and binaries
+.tooling/browser/node_modules/
+.tooling/browser/browsers/
+.tooling/browser/npm-cache/
+.tooling/browser/tmp/
+
+.tooling/team-runtime/
+
+# Local scratch, debug output and backups
+/.local/
+
+# Public source tree. Keep local workflows, reports and personal files private.
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/.github/
+!/requirements-dev.txt
+!/requirements-native-author.txt
+!/package.json
+!/package-lock.json
+!/tsconfig.base.json
+!/python/
+!/packages/
+!/tests/
+!/tools/
+/.github/*
+!/.github/README.md
+/tools/bc_*
+/tools/ds*
+/tools/check_ds*
+/tools/handoff*
+/tools/l0_handoff*
+/tools/team*
+/tools/write_round_manifest.py
+/tools/claim_audit.py
+/tools/status_inventory.py
+/tools/repository_paths.py
+/tools/development/
+/tools/README.md
+/tests/test_bc*
+/tests/test_ds*
+/tests/test_handoff*
+/packages/contracts/schema/native-author/1.1.0/examples/
+.env*
+*.local.*
+*.pem
+*.key
+*.pfx
+*.log
+*.sqlite*
+*.db
+dist/
+build/

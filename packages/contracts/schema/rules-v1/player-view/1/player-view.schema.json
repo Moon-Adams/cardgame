@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/player-view/1/player-view.schema.json",
+  "title": "I6 PlayerView (player-view/1)",
+  "description": "Authorized outbound player projection. Snapshot and observer semantics are validated at the authority boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "matchId",
+    "observerRef",
+    "snapshotId",
+    "revision",
+    "viewGeneration",
+    "phase",
+    "visibleObjects",
+    "visibleRegions",
+    "availableInvocations",
+    "publicReceipts",
+    "visibleRecords",
+    "result"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "player-view/1"
+    },
+    "matchId": {
+      "$ref": "#/$defs/id"
+    },
+    "observerRef": {
+      "$ref": "#/$defs/observerRef"
+    },
+    "snapshotId": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "$ref": "#/$defs/counter"
+    },
+    "viewGeneration": {
+      "$ref": "#/$defs/counter"
+    },
+    "phase": {
+      "$ref": "#/$defs/id"
+    },
+    "visibleObjects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visibleObject"
+      }
+    },
+    "visibleRegions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visibleRegion"
+      }
+    },
+    "availableInvocations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invocation"
+      }
+    },
+    "publicReceipts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ownReceipt"
+      }
+    },
+    "visibleRecords": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/visibleRecord"
+      }
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/result"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "observerRef": {
+            "properties": {
+              "kind": {
+                "const": "public"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "availableInvocations": {
+            "maxItems": 0
+          },
+          "publicReceipts": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "scalar": {
+      "type": [
+        "null",
+        "boolean",
+        "string",
+        "number"
+      ]
+    },
+    "observerRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matchId",
+            "kind",
+            "instanceId"
+          ],
+          "properties": {
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "player"
+            },
+            "instanceId": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matchId",
+            "kind"
+          ],
+          "properties": {
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "public"
+            }
+          }
+        }
+      ]
+    },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "match",
+            "player",
+            "region",
+            "flow",
+            "real_state",
+            "card",
+            "map",
+            "pawn",
+            "site_piece",
+            "die",
+            "marker",
+            "resource"
+          ]
+        },
+        "instanceId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "regionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ],
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "const": "region"
+        },
+        "instanceId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fieldId",
+        "value"
+      ],
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/field"
+      }
+    },
+    "anonymousPosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "regionRef",
+        "slot",
+        "handle"
+      ],
+      "properties": {
+        "kind": {
+          "const": "position"
+        },
+        "regionRef": {
+          "$ref": "#/$defs/regionRef"
+        },
+        "slot": {
+          "$ref": "#/$defs/counter"
+        },
+        "handle": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32,128}$"
+        }
+      }
+    },
+    "objectCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "object"
+        },
+        "ref": {
+          "$ref": "#/$defs/objectRef"
+        }
+      }
+    },
+    "valueCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "value": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "candidate": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/anonymousPosition"
+        },
+        {
+          "$ref": "#/$defs/objectCandidate"
+        },
+        {
+          "$ref": "#/$defs/valueCandidate"
+        }
+      ]
+    },
+    "visibleObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "fields"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/objectRef"
+        },
+        "fields": {
+          "$ref": "#/$defs/fields"
+        }
+      }
+    },
+    "visibleRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/regionRef"
+        },
+        "count": {
+          "$ref": "#/$defs/counter"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/regionMember"
+          }
+        }
+      }
+    },
+    "candidateSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parameterId",
+        "options"
+      ],
+      "properties": {
+        "parameterId": {
+          "$ref": "#/$defs/id"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        }
+      }
+    },
+    "entryContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stateInstance",
+        "inputVersion"
+      ],
+      "properties": {
+        "stateInstance": {
+          "$ref": "#/$defs/id"
+        },
+        "inputVersion": {
+          "$ref": "#/$defs/counter"
+        },
+        "batchId": {
+          "$ref": "#/$defs/id"
+        },
+        "roundId": {
+          "$ref": "#/$defs/id"
+        },
+        "roundGeneration": {
+          "$ref": "#/$defs/counter"
+        }
+      },
+      "dependentRequired": {
+        "roundId": [
+          "roundGeneration"
+        ],
+        "roundGeneration": [
+          "roundId"
+        ]
+      }
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocationSpecId",
+        "context",
+        "candidateSets"
+      ],
+      "properties": {
+        "invocationSpecId": {
+          "$ref": "#/$defs/id"
+        },
+        "context": {
+          "$ref": "#/$defs/entryContext"
+        },
+        "candidateSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/candidateSet"
+          }
+        }
+      }
+    },
+    "ownReceipt": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestId",
+            "status",
+            "acceptedVersion"
+          ],
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "status": {
+              "const": "accepted"
+            },
+            "acceptedVersion": {
+              "$ref": "#/$defs/counter"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestId",
+            "status",
+            "publicReason"
+          ],
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "status": {
+              "const": "rejected"
+            },
+            "publicReason": {
+              "enum": [
+                "view-expired",
+                "not-available",
+                "invalid-input",
+                "round-closed"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requestId",
+            "status",
+            "publicReason"
+          ],
+          "properties": {
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "status": {
+              "const": "conflict"
+            },
+            "publicReason": {
+              "const": "request-conflict"
+            }
+          }
+        }
+      ]
+    },
+    "visibleRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recordId",
+        "eventCode",
+        "fields"
+      ],
+      "properties": {
+        "recordId": {
+          "$ref": "#/$defs/id"
+        },
+        "eventCode": {
+          "$ref": "#/$defs/id"
+        },
+        "fields": {
+          "$ref": "#/$defs/fields"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase",
+        "fields"
+      ],
+      "properties": {
+        "phase": {
+          "enum": [
+            "intermediate",
+            "final"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    },
+    "audience": {
+      "description": "Authority-only audience selector. PlayerView must not serialize this selector.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "public"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "playerId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "player"
+            },
+            "playerId": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "groupId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "group"
+            },
+            "groupId": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      ]
+    },
+    "regionMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "fields"
+      ],
+      "properties": {
+        "target": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/anonymousPosition"
+            },
+            {
+              "$ref": "#/$defs/objectCandidate"
+            }
+          ]
+        },
+        "fields": {
+          "$ref": "#/$defs/fields"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "format": "team-state-graph/v1",
+  "assumptions": ["Independent abstraction, not a runtime projection or approved product model.", "Pausing this abstract timer leaves external vote inputs available.", "No assertion about undecided abortTimer semantics."],
+  "initial": ["voting"],
+  "states": [{"id":"voting","kind":"waiting"},{"id":"paused","kind":"waiting"},{"id":"resolved","kind":"terminal"}],
+  "transitions": [{"source":"voting","target":"paused","event":"pause"},{"source":"voting","target":"resolved","event":"vote"},{"source":"paused","target":"resolved","event":"vote"},{"source":"paused","target":"voting","event":"resume"}]
+}

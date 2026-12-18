@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.5/scheduler.schema.json",
+  "title": "S05 调度（CompetitionBatch）",
+  "$comment": "调度数据含当前事项、后续批、输入队列、到期轮和有限工作集；分别保存稳定身份、状态和下一执行位置。",
+  "$defs": {
+    "CompetitionBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "snapshotRevision",
+        "candidates",
+        "decisions",
+        "executionOrder"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshotRevision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array"
+        },
+        "decisions": {
+          "type": "array"
+        },
+        "rngReceipt": {
+          "type": "object"
+        },
+        "executionOrder": {
+          "type": "array"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/test/demo-value.schema.json",
+  "title": "TASK-00 校验冒烟：有类型值与整数边界",
+  "description": "仅用于 TASK-00 核验 jsonschema 4.25.0 的 Draft 2020-12 校验链路；不是冻结契约。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "value"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["bool", "integer", "fixed", "text"]
+    },
+    "value": {},
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "bool"}}, "required": ["type"]},
+      "then": {"properties": {"value": {"type": "boolean"}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "integer"}}, "required": ["type"]},
+      "then": {"properties": {"value": {"type": "integer"}}}
+    },
+    {
+      "if": {"properties": {"type": {"const": "fixed"}}, "required": ["type"]},
+      "then": {"properties": {"value": {"type": "number"}}, "required": ["scale"]}
+    },
+    {
+      "if": {"properties": {"type": {"const": "text"}}, "required": ["type"]},
+      "then": {"properties": {"value": {"type": "string"}}}
+    }
+  ]
+}

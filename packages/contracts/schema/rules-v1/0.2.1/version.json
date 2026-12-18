@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "0.2.1",
+  "semanticVersion": "0.2.1",
+  "machineVersion": "0.2.1",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "editorCapability": "EC-2026-11-21-v1",
+  "status": "candidate",
+  "frozen": false,
+  "supersedes": "0.2.0",
+  "note": "EC-NEXT-07：在 0.2.0 之上新增数值连续工具 consecutive_numeric(values, step)。语义为按数值排序后相邻差恒等于正步长、原值互异；与既有 consecutive 的**序位**语义不同。0.2.0 及更早版本原字节保持不变。本版尚未被独立验收，冻结须另行发布；工具状态以 tool-catalog.json 的 status 为准，未接齐运行端前不得标 implemented。"
+}

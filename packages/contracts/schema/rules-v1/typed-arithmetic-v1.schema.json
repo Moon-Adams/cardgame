@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/typed-arithmetic-v1.schema.json",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "typed-arithmetic/1"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ]
+}

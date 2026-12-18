@@ -1,0 +1,52 @@
+{
+  "input": {
+    "authorPackage": {
+      "schemaVersion": "0.1.9",
+      "semanticVersion": "1.0.0",
+      "packageId": "pkg-l0",
+      "revision": 0,
+      "definitions": [
+        {"kind": "player", "id": "p1"},
+        {"kind": "region", "id": "H"},
+        {"kind": "region", "id": "D"},
+        {"kind": "material", "id": "C9"}
+      ],
+      "flows": [{"id": "F", "states": ["S_wait", "S_done"]}],
+      "events": [{"id": "E", "binding": {"state": "S_wait"}, "priority": 5,
+                  "result": [], "control": {"transition": "S_done"}}],
+      "invocations": [{"id": "Q", "flowId": "F", "eventId": "E",
+                       "actorSelector": {"player": "p1"},
+                       "receiverBinding": {"matchId": "m1", "kind": "region", "instanceId": "H"},
+                       "methodBinding": {"methodId": "Z.TRANSFER"},
+                       "parameters": [{"members": ["C9"], "target": {"region": "D"}}]}],
+      "initialSetup": {
+        "placements": [
+          {"member": "C9", "region": "H"}
+        ]
+      }
+    },
+    "methodCatalog": {
+      "schemaVersion": "0.1.9",
+      "version": "0.1.9",
+      "methods": [
+        {"methodId": "Z.TRANSFER", "version": "0.1.9", "receiverType": "region",
+         "parameters": [{"name": "members", "type": "bounded_set<objectRef>"},
+                        {"name": "target", "type": "regionRef"}],
+         "returnType": "object"}
+      ],
+      "queryConfigs": [],
+      "composeConfigs": []
+    },
+    "capabilityProfile": {"maps": ["line"]}
+  },
+  "output": {
+    "compiledPackage": {
+      "schemaVersion": "0.1.9",
+      "semanticVersion": "1.0.0",
+      "packageId": "pkg-l0",
+      "authorDigest": "sha256-l0",
+      "compilerVersion": "0.1.9"
+    },
+    "diagnostics": []
+  }
+}

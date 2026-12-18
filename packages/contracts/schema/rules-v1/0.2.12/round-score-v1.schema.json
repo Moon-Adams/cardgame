@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/round-score-v1.schema.json",
+  "title": "Round-score/1 extension for rules-v1 0.2.12",
+  "oneOf": [
+    {"$ref": "#/$defs/AuthorRoundScore"},
+    {"$ref": "#/$defs/CompiledRoundScore"},
+    {"$ref": "#/$defs/RoundScoreRecord"},
+    {"$ref": "#/$defs/VisibleRoundScoreRow"}
+  ],
+  "$defs": {
+    "Id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "TermId": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"},
+    "Digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "Integer": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991},
+    "Counter": {"$ref": "#/$defs/Integer", "minimum": 0},
+    "Range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {"min": {"$ref": "#/$defs/Integer"}, "max": {"$ref": "#/$defs/Integer"}}
+    },
+    "Placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["settlementFlowId", "eventId", "segment", "at"],
+      "properties": {
+        "settlementFlowId": {"$ref": "#/$defs/Id"},
+        "eventId": {"$ref": "#/$defs/Id"},
+        "segment": {"const": "result"},
+        "at": {"const": "start"}
+      }
+    },
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["queryId", "output"],
+      "properties": {
+        "queryId": {"$ref": "#/$defs/Id"},
+        "output": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "Term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "weight"],
+      "properties": {
+        "id": {"$ref": "#/$defs/TermId"},
+        "source": {"$ref": "#/$defs/Source"},
+        "weight": {"$ref": "#/$defs/Integer"}
+      }
+    },
+    "Ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "direction", "ties"],
+      "properties": {
+        "by": {"const": "total"},
+        "direction": {"enum": ["asc", "desc"]},
+        "ties": {"const": "competition"}
+      }
+    },
+    "Metric": {"enum": ["roundDelta", "total", "rank"]},
+    "ViewField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "audience"],
+      "properties": {
+        "field": {
+          "anyOf": [
+            {"$ref": "#/$defs/Metric"},
+            {"type": "string", "pattern": "^term\\.[A-Za-z][A-Za-z0-9_-]{0,63}$"}
+          ]
+        },
+        "audience": {"enum": ["public", "self"]}
+      }
+    },
+    "RuleProperties": {
+      "type": "object",
+      "required": ["kind", "id", "ruleVersion", "placement", "scoreField", "unit", "totalRange", "terms", "ranking", "view"],
+      "properties": {
+        "kind": {"const": "round-score/1"},
+        "id": {"$ref": "#/$defs/Id"},
+        "ruleVersion": {"$ref": "#/$defs/Id"},
+        "placement": {"$ref": "#/$defs/Placement"},
+        "scoreField": {"$ref": "#/$defs/Id"},
+        "unit": {"$ref": "#/$defs/Id"},
+        "totalRange": {"$ref": "#/$defs/Range"},
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {"$ref": "#/$defs/Term"}
+        },
+        "ranking": {"$ref": "#/$defs/Ranking"},
+        "view": {
+          "type": "array",
+          "maxItems": 35,
+          "items": {"$ref": "#/$defs/ViewField"}
+        }
+      }
+    },
+    "AuthorRoundScore": {
+      "$ref": "#/$defs/RuleProperties",
+      "unevaluatedProperties": false
+    },
+    "CompiledRoundScore": {
+      "$ref": "#/$defs/RuleProperties",
+      "required": ["compiled"],
+      "properties": {
+        "compiled": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["authorDigest", "planDigest", "scoreFieldIds"],
+          "properties": {
+            "authorDigest": {"$ref": "#/$defs/Digest"},
+            "planDigest": {"$ref": "#/$defs/Digest"},
+            "scoreFieldIds": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/Id"}
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "RoundRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matchId", "id", "number"],
+      "properties": {
+        "matchId": {"$ref": "#/$defs/Id"},
+        "id": {"$ref": "#/$defs/Id"},
+        "number": {"$ref": "#/$defs/Counter"}
+      }
+    },
+    "RuleRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "ruleVersion", "authorDigest", "planDigest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"},
+        "ruleVersion": {"$ref": "#/$defs/Id"},
+        "authorDigest": {"$ref": "#/$defs/Digest"},
+        "planDigest": {"$ref": "#/$defs/Digest"}
+      }
+    },
+    "FrozenRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["termId", "source", "readId", "basisKind", "basisId"],
+      "properties": {
+        "termId": {"$ref": "#/$defs/TermId"},
+        "source": {"$ref": "#/$defs/Source"},
+        "readId": {"$ref": "#/$defs/Id"},
+        "basisKind": {"enum": ["committed_state", "locked_input", "competition_snapshot", "history", "plan_state"]},
+        "basisId": {"$ref": "#/$defs/Id"}
+      }
+    },
+    "TermScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["termId", "observed", "delta"],
+      "properties": {
+        "termId": {"$ref": "#/$defs/TermId"},
+        "observed": {"$ref": "#/$defs/Integer"},
+        "delta": {"$ref": "#/$defs/Integer"}
+      }
+    },
+    "ScoreRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playerId", "viewRecordId", "before", "roundDelta", "total", "rank", "terms"],
+      "properties": {
+        "playerId": {"$ref": "#/$defs/Id"},
+        "viewRecordId": {"$ref": "#/$defs/Id"},
+        "before": {"$ref": "#/$defs/Integer"},
+        "roundDelta": {"$ref": "#/$defs/Integer"},
+        "total": {"$ref": "#/$defs/Integer"},
+        "rank": {"$ref": "#/$defs/Counter", "minimum": 1, "maximum": 128},
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {"$ref": "#/$defs/TermScore"}
+        }
+      }
+    },
+    "Commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventId", "occurrenceId", "segment", "segmentId", "attemptId", "receiptId", "basisRevision", "revision"],
+      "properties": {
+        "eventId": {"$ref": "#/$defs/Id"},
+        "occurrenceId": {"$ref": "#/$defs/Id"},
+        "segment": {"const": "result"},
+        "segmentId": {"$ref": "#/$defs/Id"},
+        "attemptId": {"$ref": "#/$defs/Id"},
+        "receiptId": {"$ref": "#/$defs/Id"},
+        "basisRevision": {"$ref": "#/$defs/Counter"},
+        "revision": {"$ref": "#/$defs/Counter"}
+      }
+    },
+    "RoundScoreRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "recordId", "round", "rule", "commit", "reads", "scores"],
+      "properties": {
+        "kind": {"const": "round-score-record/1"},
+        "recordId": {"$ref": "#/$defs/Id"},
+        "round": {"$ref": "#/$defs/RoundRef"},
+        "rule": {"$ref": "#/$defs/RuleRef"},
+        "commit": {"$ref": "#/$defs/Commit"},
+        "reads": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {"$ref": "#/$defs/FrozenRead"}
+        },
+        "scores": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {"$ref": "#/$defs/ScoreRow"}
+        }
+      }
+    },
+    "VisibleField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fieldId", "value"],
+      "properties": {
+        "fieldId": {"type": "string"},
+        "value": {}
+      },
+      "oneOf": [
+        {"properties": {"fieldId": {"const": "playerId"}, "value": {"$ref": "#/$defs/Id"}}},
+        {"properties": {"fieldId": {"const": "roundNumber"}, "value": {"$ref": "#/$defs/Counter"}}},
+        {"properties": {"fieldId": {"const": "rank"}, "value": {"$ref": "#/$defs/Counter", "minimum": 1, "maximum": 128}}},
+        {"properties": {"fieldId": {"enum": ["roundDelta", "total"]}, "value": {"$ref": "#/$defs/Integer"}}},
+        {"properties": {"fieldId": {"pattern": "^term\\.[A-Za-z][A-Za-z0-9_-]{0,63}$"}, "value": {"$ref": "#/$defs/Integer"}}}
+      ]
+    },
+    "VisibleRoundScoreRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recordId", "eventCode", "fields"],
+      "properties": {
+        "recordId": {"$ref": "#/$defs/Id"},
+        "eventCode": {"const": "round-score/1"},
+        "fields": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 37,
+          "prefixItems": [
+            {"$ref": "#/$defs/VisibleField", "properties": {"fieldId": {"const": "playerId"}}},
+            {"$ref": "#/$defs/VisibleField", "properties": {"fieldId": {"const": "roundNumber"}}}
+          ],
+          "items": {
+            "$ref": "#/$defs/VisibleField",
+            "properties": {"fieldId": {"not": {"enum": ["playerId", "roundNumber"]}}}
+          }
+        }
+      }
+    }
+  }
+}

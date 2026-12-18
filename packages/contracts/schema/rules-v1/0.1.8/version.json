@@ -1,0 +1,10 @@
+{
+  "schemaVersion": "0.1.8",
+  "semanticVersion": "0.1.8",
+  "machineVersion": "0.1.8",
+  "baseline": "RB-2026-11-19-R4",
+  "programPlan": "RB-PROG-2026-11-20-v4",
+  "status": "frozen",
+  "frozen": true,
+  "note": "0.1.8 语义修正版（秘密双初态结构 SecretDualState）；文件 SHA-256 见 frozen-files.json；语义变化发布新版本。"
+}

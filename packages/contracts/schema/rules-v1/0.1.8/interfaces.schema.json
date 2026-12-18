@@ -1,0 +1,335 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.8/interfaces.schema.json",
+  "title": "I1—I6 联动契约（接口输入输出形状）",
+  "$comment": "编译→接纳→方法→裁决→提交→投影的实际链路；嵌套结构用正式 $ref 接入对应 schema，空对象/缺必填字段被拒绝。本地服务路径在 TASK-06 固定。",
+  "$defs": {
+    "I1Compile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authorPackage",
+            "methodCatalog",
+            "capabilityProfile"
+          ],
+          "properties": {
+            "authorPackage": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/author-package.schema.json"
+            },
+            "methodCatalog": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/method-catalog.schema.json#/$defs/MethodCatalog"
+            },
+            "capabilityProfile": {
+              "type": "object"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "anyOf": [
+            {
+              "required": [
+                "compiledPackage"
+              ]
+            },
+            {
+              "required": [
+                "diagnostics"
+              ]
+            }
+          ],
+          "properties": {
+            "compiledPackage": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/compiled-package.schema.json"
+            },
+            "diagnostics": {
+              "type": "array",
+              "items": {
+                "$ref": "https://cardgame.local/rules-v1/0.1.8/diagnostic.schema.json#/$defs/Diagnostic"
+              }
+            }
+          }
+        }
+      }
+    },
+    "I2Accept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "principal",
+            "invocationRequest"
+          ],
+          "properties": {
+            "principal": {
+              "type": "object"
+            },
+            "invocationRequest": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/invocation.schema.json#/$defs/InvocationRequest"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inputReceipt"
+          ],
+          "properties": {
+            "inputReceipt": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/invocation.schema.json#/$defs/InputReceipt"
+            }
+          }
+        }
+      }
+    },
+    "I3Method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "receiverRef",
+            "methodId",
+            "typedArgs",
+            "planContext"
+          ],
+          "properties": {
+            "receiverRef": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/identity.schema.json#/$defs/ObjectRef"
+            },
+            "methodId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "typedArgs": {
+              "type": "array"
+            },
+            "planContext": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/segment.schema.json#/$defs/PlanContext"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "methodOutcome": {
+              "type": "object"
+            },
+            "businessFailure": {
+              "type": "object"
+            },
+            "executionError": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "I4Adjudicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkpointRecords",
+            "snapshotRevision",
+            "subscriptions",
+            "quotas",
+            "arbitrationRng"
+          ],
+          "properties": {
+            "checkpointRecords": {
+              "type": "array"
+            },
+            "snapshotRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "subscriptions": {
+              "type": "array"
+            },
+            "quotas": {
+              "type": "object"
+            },
+            "arbitrationRng": {
+              "type": "object"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "competitionBatch"
+          ],
+          "properties": {
+            "competitionBatch": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/scheduler.schema.json#/$defs/CompetitionBatch"
+            }
+          }
+        }
+      }
+    },
+    "I5Commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matchId",
+            "expectedRevision",
+            "occurrenceId",
+            "segmentId",
+            "attemptId",
+            "segmentPlan"
+          ],
+          "properties": {
+            "matchId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expectedRevision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "occurrenceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segmentId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attemptId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segmentPlan": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/segment.schema.json#/$defs/SegmentPlan"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "commitReceipt"
+          ],
+          "properties": {
+            "commitReceipt": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/segment.schema.json#/$defs/CommitReceipt"
+            }
+          }
+        }
+      }
+    },
+    "I6Project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input",
+        "output"
+      ],
+      "properties": {
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "principal",
+            "committedSnapshot",
+            "authorizedRecords"
+          ],
+          "properties": {
+            "principal": {
+              "type": "object"
+            },
+            "committedSnapshot": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/snapshot.schema.json"
+            },
+            "authorizedRecords": {
+              "type": "array",
+              "items": {
+                "$ref": "https://cardgame.local/rules-v1/0.1.8/runtime-record.schema.json"
+              }
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "playerView"
+          ],
+          "properties": {
+            "playerView": {
+              "$ref": "https://cardgame.local/rules-v1/0.1.8/player-view.schema.json"
+            },
+            "allowedInvocations": {
+              "type": "array"
+            },
+            "publicRecords": {
+              "type": "array"
+            },
+            "viewGeneration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      }
+    },
+    "SecretDualState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "states"
+      ],
+      "properties": {
+        "states": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "https://cardgame.local/rules-v1/0.1.8/interfaces.schema.json#/$defs/I6Project"
+          }
+        }
+      }
+    }
+  }
+}

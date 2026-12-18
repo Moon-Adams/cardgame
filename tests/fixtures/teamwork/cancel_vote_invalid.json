@@ -1,0 +1,7 @@
+{
+  "format": "team-state-graph/v1",
+  "assumptions": ["Independent abstraction, not a runtime projection or approved product model.", "Cancellation ends voting only in this invented protocol.", "No assertion about undecided abortTimer semantics."],
+  "initial": ["voting"],
+  "states": [{"id":"voting","kind":"waiting"},{"id":"cancelled","kind":"waiting"},{"id":"late_vote","kind":"terminal","violations":["vote accepted after abstract cancellation"]}],
+  "transitions": [{"source":"voting","target":"cancelled","event":"cancel"},{"source":"cancelled","target":"late_vote","event":"vote"}]
+}

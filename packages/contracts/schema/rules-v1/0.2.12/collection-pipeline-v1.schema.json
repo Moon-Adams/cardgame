@@ -1,0 +1,1879 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/collection-pipeline-v1.schema.json",
+  "title": "Cardgame R4 collection-pipeline/1",
+  "$comment": "AuthorPipeline in queries[], CompiledPipeline in readPlans[]. Existing 0.2.12 package and action-expansion/1 schemas remain frozen. References, typing and aggregate budgets require compiler validation.",
+  "$defs": {
+    "Identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$.-]{1,80}$"
+    },
+    "Literal": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "string",
+          "maxLength": 2048
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Literal"
+          },
+          "maxItems": 128
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Literal"
+          },
+          "maxProperties": 32
+        }
+      ]
+    },
+    "ValueType": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "bool"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "integer"
+            },
+            "unit": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "integerMin": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "integerMax": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "fixed"
+            },
+            "unit": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "scale": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18
+            }
+          },
+          "required": [
+            "type",
+            "unit",
+            "scale"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "fieldRef"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "candidates"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "enum"
+            },
+            "enumValues": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "enumValues"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "ref"
+            },
+            "refKind": {
+              "enum": [
+                "match",
+                "player",
+                "region",
+                "flow",
+                "real_state",
+                "card",
+                "map",
+                "pawn",
+                "site_piece",
+                "die",
+                "marker",
+                "resource"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "refKind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "definitionRef"
+            },
+            "definitionKind": {
+              "enum": [
+                "player",
+                "region",
+                "material",
+                "capability",
+                "flow",
+                "real_state",
+                "event",
+                "invocation",
+                "query",
+                "pattern",
+                "asset"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "definitionKind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "record"
+            },
+            "fields": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/ValueType"
+              },
+              "maxProperties": 32,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "type",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "list"
+            },
+            "item": {
+              "$ref": "#/$defs/ValueType"
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ]
+        }
+      ]
+    },
+    "Expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "literal": {
+              "$ref": "#/$defs/Literal"
+            }
+          },
+          "required": [
+            "literal"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "param": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "param"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "row": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Identifier"
+                },
+                {
+                  "const": []
+                }
+              ]
+            }
+          },
+          "required": [
+            "row"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "outerRow": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "outerRow"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "local": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "local"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "node": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "node"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Expression"
+              },
+              "maxProperties": 32,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "record"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "get": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "from": {
+                  "$ref": "#/$defs/Expression"
+                },
+                "field": {
+                  "$ref": "#/$defs/Identifier"
+                }
+              },
+              "required": [
+                "from",
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "get"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "read": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "receiver": {
+                  "$ref": "#/$defs/Expression"
+                },
+                "field": {
+                  "$ref": "#/$defs/Identifier"
+                }
+              },
+              "required": [
+                "receiver",
+                "field"
+              ]
+            }
+          },
+          "required": [
+            "read"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "first",
+                "last",
+                "length",
+                "not"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expression"
+              },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "lt",
+                "le",
+                "gt",
+                "ge",
+                "add",
+                "subtract",
+                "multiply",
+                "floor_div"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expression"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expression"
+              },
+              "minItems": 0,
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "if"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Expression"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "op",
+            "args"
+          ]
+        }
+      ]
+    },
+    "Basis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "committed_state"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "locked_input"
+            },
+            "roundId": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "kind",
+            "roundId"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "competition_snapshot"
+            },
+            "selection": {
+              "const": "currentOccurrence"
+            }
+          },
+          "required": [
+            "kind",
+            "selection"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "history"
+            },
+            "record": {
+              "$ref": "#/$defs/Expression"
+            },
+            "side": {
+              "enum": [
+                "before",
+                "after"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "record",
+            "side"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "plan_state"
+            },
+            "segment": {
+              "enum": [
+                "payment",
+                "result"
+              ]
+            },
+            "at": {
+              "const": "start"
+            }
+          },
+          "required": [
+            "kind",
+            "segment",
+            "at"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "plan_state"
+            },
+            "segment": {
+              "enum": [
+                "payment",
+                "result"
+              ]
+            },
+            "at": {
+              "const": "afterInvocation"
+            },
+            "invocationId": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "kind",
+            "segment",
+            "at",
+            "invocationId"
+          ]
+        }
+      ]
+    },
+    "Source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "regionMembers"
+            },
+            "region": {
+              "$ref": "#/$defs/Expression"
+            },
+            "memberKind": {
+              "enum": [
+                "card",
+                "pawn",
+                "site_piece",
+                "die",
+                "marker",
+                "resource"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "region",
+            "memberKind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "participants"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "attachedMarkers"
+            },
+            "host": {
+              "$ref": "#/$defs/Expression"
+            }
+          },
+          "required": [
+            "kind",
+            "host"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "historyRecords"
+            },
+            "anchor": {
+              "$ref": "#/$defs/Expression"
+            },
+            "direction": {
+              "enum": [
+                "before",
+                "after"
+              ]
+            },
+            "maximum": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            }
+          },
+          "required": [
+            "kind",
+            "anchor",
+            "direction",
+            "maximum"
+          ]
+        }
+      ]
+    },
+    "SourceNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "source"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        },
+        "itemType": {
+          "$ref": "#/$defs/ValueType"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "totalLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "source",
+        "itemType",
+        "limit"
+      ]
+    },
+    "FilterNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "filter"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "condition": {
+          "$ref": "#/$defs/Expression"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "condition",
+        "limit"
+      ]
+    },
+    "GroupNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "group"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/Expression"
+        },
+        "domain": {
+          "$ref": "#/$defs/Expression"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "key",
+        "limit"
+      ]
+    },
+    "CountNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "count"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input"
+      ]
+    },
+    "SumNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "sum"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/Expression"
+        },
+        "valueType": {
+          "$ref": "#/$defs/ValueType"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "key",
+        "valueType"
+      ]
+    },
+    "OrderNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "order"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/Expression"
+        },
+        "direction": {
+          "enum": [
+            "asc",
+            "desc"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "key",
+        "direction",
+        "limit"
+      ]
+    },
+    "DistinctNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "distinct"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "key": {
+          "$ref": "#/$defs/Expression"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "key",
+        "limit"
+      ]
+    },
+    "ScalarNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "kind": {
+          "const": "scalar"
+        },
+        "value": {
+          "$ref": "#/$defs/Expression"
+        },
+        "resultType": {
+          "$ref": "#/$defs/ValueType"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "value"
+      ]
+    },
+    "SubgraphNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceNode"
+        },
+        {
+          "$ref": "#/$defs/FilterNode"
+        },
+        {
+          "$ref": "#/$defs/GroupNode"
+        },
+        {
+          "$ref": "#/$defs/CountNode"
+        },
+        {
+          "$ref": "#/$defs/SumNode"
+        },
+        {
+          "$ref": "#/$defs/OrderNode"
+        },
+        {
+          "$ref": "#/$defs/DistinctNode"
+        },
+        {
+          "$ref": "#/$defs/ScalarNode"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "kind": {
+              "const": "map"
+            },
+            "input": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "value": {
+              "$ref": "#/$defs/Expression"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "input",
+            "value",
+            "limit"
+          ]
+        }
+      ]
+    },
+    "Subgraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SubgraphNode"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "nodes",
+        "outputs"
+      ]
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/SourceNode"
+        },
+        {
+          "$ref": "#/$defs/FilterNode"
+        },
+        {
+          "$ref": "#/$defs/GroupNode"
+        },
+        {
+          "$ref": "#/$defs/CountNode"
+        },
+        {
+          "$ref": "#/$defs/SumNode"
+        },
+        {
+          "$ref": "#/$defs/OrderNode"
+        },
+        {
+          "$ref": "#/$defs/DistinctNode"
+        },
+        {
+          "$ref": "#/$defs/ScalarNode"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "kind": {
+              "const": "map"
+            },
+            "input": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "value": {
+              "$ref": "#/$defs/Expression"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            "subgraph": {
+              "$ref": "#/$defs/Subgraph"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "input",
+            "value",
+            "limit"
+          ]
+        }
+      ]
+    },
+    "Limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "intermediateRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "groups": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "batchRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "sourceRows",
+        "intermediateRows",
+        "groups",
+        "batchRows",
+        "operations"
+      ]
+    },
+    "Placement": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eventId": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "segment": {
+              "enum": [
+                "payment",
+                "result"
+              ]
+            },
+            "at": {
+              "enum": [
+                "start",
+                "end"
+              ]
+            }
+          },
+          "required": [
+            "eventId",
+            "segment",
+            "at"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eventId": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "segment": {
+              "enum": [
+                "payment",
+                "result"
+              ]
+            },
+            "at": {
+              "const": "afterInvocation"
+            },
+            "invocationId": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "eventId",
+            "segment",
+            "at",
+            "invocationId"
+          ]
+        }
+      ]
+    },
+    "FrozenBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "literal"
+            },
+            "value": {
+              "$ref": "#/$defs/Literal"
+            }
+          },
+          "required": [
+            "source",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "actor"
+            }
+          },
+          "required": [
+            "source"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "lockedInput"
+            },
+            "roundId": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "field": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "source",
+            "roundId",
+            "field"
+          ]
+        }
+      ]
+    },
+    "BatchResultRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "batchResult"
+        },
+        "batchId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "output": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "rowIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 127
+        }
+      },
+      "required": [
+        "source",
+        "batchId",
+        "output"
+      ]
+    },
+    "ArgumentBinding": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FrozenBinding"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "row"
+            },
+            "field": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "source",
+            "field"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "query"
+            },
+            "queryId": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "output": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "source",
+            "queryId",
+            "output"
+          ]
+        },
+        {
+          "$ref": "#/$defs/BatchResultRef"
+        }
+      ]
+    },
+    "ReceiverBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "const": "row"
+        },
+        "field": {
+          "$ref": "#/$defs/Identifier"
+        }
+      },
+      "required": [
+        "source",
+        "field"
+      ]
+    },
+    "OutputBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "receiver"
+            },
+            "valueType": {
+              "$ref": "#/$defs/ValueType"
+            }
+          },
+          "required": [
+            "source",
+            "valueType"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "const": "methodOutput"
+            },
+            "output": {
+              "$ref": "#/$defs/Identifier"
+            },
+            "valueType": {
+              "$ref": "#/$defs/ValueType"
+            }
+          },
+          "required": [
+            "source",
+            "output",
+            "valueType"
+          ]
+        }
+      ]
+    },
+    "Batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "placement": {
+          "$ref": "#/$defs/Placement"
+        },
+        "input": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "bind": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/FrozenBinding"
+          },
+          "maxProperties": 32,
+          "minProperties": 0
+        },
+        "guardOutput": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "methodId": {
+          "$ref": "#/$defs/Identifier",
+          "not": {
+            "enum": [
+              "T.SPECIAL",
+              "C.COMPOSE",
+              "F.ENTER",
+              "F.TRANSITION",
+              "F.START_CHILD",
+              "F.FINISH",
+              "M.END"
+            ]
+          }
+        },
+        "receiver": {
+          "$ref": "#/$defs/ReceiverBinding"
+        },
+        "arguments": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ArgumentBinding"
+          },
+          "maxProperties": 32,
+          "minProperties": 0
+        },
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/OutputBinding"
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "id",
+        "placement",
+        "input",
+        "bind",
+        "methodId",
+        "receiver",
+        "arguments",
+        "outputs"
+      ]
+    },
+    "Disclosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "batchId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "when": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "audience": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "declared"
+            },
+            "declarationId": {
+              "$ref": "#/$defs/Identifier"
+            }
+          },
+          "required": [
+            "kind",
+            "declarationId"
+          ]
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "const": "parameter"
+                  },
+                  "name": {
+                    "$ref": "#/$defs/Identifier"
+                  }
+                },
+                "required": [
+                  "source",
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "const": "queryOutput"
+                  },
+                  "output": {
+                    "$ref": "#/$defs/Identifier"
+                  }
+                },
+                "required": [
+                  "source",
+                  "output"
+                ]
+              }
+            ]
+          },
+          "maxProperties": 16,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "id",
+        "batchId",
+        "audience",
+        "fields"
+      ]
+    },
+    "AuthorPipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "collectionPipeline"
+        },
+        "version": {
+          "const": "collection-pipeline/1"
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ValueType"
+          },
+          "maxProperties": 32,
+          "minProperties": 0
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        },
+        "disclosures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Disclosure"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Batch"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "id",
+        "basis",
+        "parameters",
+        "limits",
+        "nodes",
+        "outputs"
+      ]
+    },
+    "CompiledRead": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodePath": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "field": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "access": {
+          "enum": [
+            "public",
+            "restricted"
+          ]
+        }
+      },
+      "required": [
+        "nodePath",
+        "field",
+        "access"
+      ]
+    },
+    "CompiledBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batch": {
+          "$ref": "#/$defs/Batch"
+        },
+        "rowType": {
+          "$ref": "#/$defs/ValueType"
+        },
+        "returns": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ValueType"
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        },
+        "maxRows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "leavesPerRow": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "visitsPerRow": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "required": [
+        "batch",
+        "rowType",
+        "returns",
+        "maxRows",
+        "leavesPerRow",
+        "visitsPerRow"
+      ]
+    },
+    "SegmentEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "segment": {
+          "enum": [
+            "payment",
+            "result"
+          ]
+        },
+        "staticLeaves": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "staticVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        },
+        "batchIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "maxLeaves": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "maxVisits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 256
+        }
+      },
+      "required": [
+        "eventId",
+        "segment",
+        "staticLeaves",
+        "staticVisits",
+        "batchIds",
+        "maxLeaves",
+        "maxVisits"
+      ]
+    },
+    "CompiledPipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "collectionPipeline"
+        },
+        "version": {
+          "const": "collection-pipeline/1"
+        },
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "parameters": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ValueType"
+          },
+          "maxProperties": 32,
+          "minProperties": 0
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "outputs": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "maxProperties": 32,
+          "minProperties": 1
+        },
+        "disclosures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Disclosure"
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "compiled": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodeTypes": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/ValueType"
+              },
+              "maxProperties": 128,
+              "minProperties": 1
+            },
+            "evaluationOrder": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "reads": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CompiledRead"
+              },
+              "minItems": 0,
+              "maxItems": 256
+            },
+            "batchTemplates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CompiledBatch"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "segmentEnvelopes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SegmentEnvelope"
+              },
+              "minItems": 0,
+              "maxItems": 16
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "nodeTypes",
+            "evaluationOrder",
+            "reads",
+            "batchTemplates",
+            "segmentEnvelopes",
+            "digest"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "id",
+        "basis",
+        "parameters",
+        "limits",
+        "nodes",
+        "outputs",
+        "compiled"
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.2/compiled-package.schema.json",
+  "title": "CompiledPackage 0.2.2 - saved event segments (candidate)",
+  "$comment": "EC-04-R1 候选契约：在 0.1.9 产物的字段集合上追加 expressions（可执行判定图）。旧版本导出继续使用 0.1.9 原字段集合，不带该字段——见 export_compiled 的版本化裁剪。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "semanticVersion",
+    "packageId",
+    "authorDigest",
+    "compilerVersion"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.2.2"
+    },
+    "semanticVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorDigest": {
+      "$comment": "固定输入摘要（作者包内容哈希）。",
+      "type": "string",
+      "minLength": 1
+    },
+    "compilerVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilityProfile": {
+      "type": "object"
+    },
+    "definitionIndex": {
+      "type": "object"
+    },
+    "methodBindings": {
+      "type": "array"
+    },
+    "flowIndex": {
+      "type": "object"
+    },
+    "eventIndex": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "https://cardgame.local/rules-v1/0.2.2/author-package.schema.json#/$defs/EventWithSegments"
+      }
+    },
+    "readPlans": {
+      "type": "array"
+    },
+    "budgets": {
+      "type": "object"
+    },
+    "sourceMap": {
+      "type": "object"
+    },
+    "expressions": {
+      "type": "array",
+      "description": "EC-04：随产物返回的可执行判定图（id / collection / basis / graph）。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "collection",
+          "basis",
+          "graph"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "collection": {
+            "enum": [
+              "queries",
+              "patterns"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "committed_state",
+              "locked_input",
+              "history",
+              "plan_state"
+            ]
+          },
+          "graph": {
+            "$ref": "https://cardgame.local/rules-v1/0.2.2/expression.schema.json#/$defs/ExpressionGraph"
+          }
+        }
+      }
+    }
+  }
+}

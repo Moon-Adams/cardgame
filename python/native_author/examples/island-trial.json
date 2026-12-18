@@ -1,0 +1,145 @@
+{
+  "format": "cardgame-material-package",
+  "formatVersion": "1.0.0",
+  "packageId": "海岛旅行棋",
+  "revision": 0,
+  "materials": [
+    {
+      "id": "环岛",
+      "kind": "material",
+      "body": {
+        "materialKind": "map",
+        "map": {
+          "locations": [
+            "码头",
+            "驿站",
+            "灯塔"
+          ]
+        },
+        "x-author-profile": {
+          "routeType": "loop"
+        }
+      }
+    },
+    {
+      "id": "乘船券",
+      "kind": "material",
+      "body": {
+        "cardAttributes": {
+          "rank": {
+            "type": "integer",
+            "default": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "旅行者",
+      "kind": "material",
+      "body": {
+        "materialKind": "pawn",
+        "x-author-profile": {
+          "moveSteps": 3
+        }
+      }
+    },
+    {
+      "id": "营地旗",
+      "kind": "material",
+      "body": {
+        "materialKind": "site_piece",
+        "x-author-profile": {
+          "sitePurpose": "flag"
+        }
+      }
+    },
+    {
+      "id": "金币",
+      "kind": "material",
+      "body": {
+        "materialKind": "resource",
+        "x-author-profile": {
+          "unit": "枚",
+          "resourceMode": "balance"
+        }
+      }
+    },
+    {
+      "id": "行进骰",
+      "kind": "material",
+      "body": {
+        "materialKind": "die",
+        "x-author-profile": {
+          "faceValues": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      }
+    },
+    {
+      "id": "保护",
+      "kind": "material",
+      "body": {
+        "materialKind": "marker",
+        "x-author-profile": {
+          "defaultUses": 2,
+          "attachmentKinds": [
+            "player",
+            "pawn"
+          ]
+        }
+      }
+    },
+    {
+      "id": "领航员",
+      "kind": "material",
+      "body": {
+        "materialKind": "pawn",
+        "x-author-profile": {
+          "moveSteps": 2
+        }
+      }
+    },
+    {
+      "id": "灯塔站",
+      "kind": "material",
+      "body": {
+        "materialKind": "site_piece",
+        "x-author-profile": {
+          "sitePurpose": "facility",
+          "defaultLevel": 2
+        }
+      }
+    },
+    {
+      "id": "双彩骰",
+      "kind": "material",
+      "body": {
+        "materialKind": "die",
+        "x-author-profile": {
+          "faceValues": [
+            1,
+            1,
+            2,
+            2,
+            3,
+            3
+          ]
+        }
+      }
+    }
+  ],
+  "assets": [],
+  "files": [],
+  "dependencies": {
+    "methods": [],
+    "markers": [],
+    "events": [],
+    "definitions": []
+  }
+}

@@ -1,0 +1,1637 @@
+{
+  "schemaVersion": "0.1.0",
+  "version": "0.1.0",
+  "methods": [
+    {
+      "methodId": "M.INIT",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "startup",
+      "allowedSegments": [
+        "startup"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.START",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "startup",
+      "allowedSegments": [
+        "startup"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.SEAT",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "final_unique_seats"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.ROUND",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.END",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.SEAL",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "terminal",
+      "allowedSegments": [
+        "terminal"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "required_items_complete"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.RECOVER",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "recovery",
+      "allowedSegments": [
+        "recovery"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "M.CREATE_T",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "new_identity",
+        "optional_placement"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.INSERT"
+      ]
+    },
+    {
+      "methodId": "M.CREATE_Z",
+      "version": "0.1.0",
+      "receiverType": "match",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "P.PARTICIPATE",
+      "version": "0.1.0",
+      "receiverType": "player",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "player",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "O.OWNER",
+      "version": "0.1.0",
+      "receiverType": "material+region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declares_owner"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "O.CONTROL",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declares_control",
+        "write_only_actual_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.SELECT",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.ADJUST",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "explicit_representation",
+        "typed_delta",
+        "final_capacity",
+        "quantity_range"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.INSERT",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unplaced_instance",
+        "placement_eligible",
+        "final_capacity",
+        "membership_revision"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.TRANSFER",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "distinct_members",
+        "source_membership",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.QUANTITY",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "same_unit",
+        "paired_amount",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.STOCK",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "stock_nonnegative",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.EXCHANGE",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "one_final_destination",
+        "final_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.SHUFFLE",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "permutation",
+        "rng_candidate"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.ORDER",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "permutation"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.FACE",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "valid_face",
+        "source_membership"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.FLIP_BATCH",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "distinct_members",
+        "source_membership"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.FACE"
+      ]
+    },
+    {
+      "methodId": "Z.VIEW",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "projection",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "authorized_fields"
+      ],
+      "directWrites": [],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.REMOVE",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "contents_disposed",
+        "references_resolved"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "Z.SPATIAL",
+      "version": "0.1.0",
+      "receiverType": "region",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_location",
+        "mapping_revision"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.CARD_FLIP",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "card_face_qualification"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.FACE"
+      ]
+    },
+    {
+      "methodId": "T.FORM",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "explicit_field_update"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.SPECIAL",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "expanded_segment",
+      "allowedSegments": [
+        "expanded_segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "finite_expansion",
+        "unique_outer_segment",
+        "write_by_expanded_receivers"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.PLACE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.TRANSFER"
+      ]
+    },
+    {
+      "methodId": "T.MOVE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region",
+        "movement_qualification",
+        "joint_step_commit"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "T.MAP_QUERY",
+        "Z.TRANSFER",
+        "F.STEP"
+      ]
+    },
+    {
+      "methodId": "T.RELOCATE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "unique_region",
+        "placement_stamp"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.TRANSFER"
+      ]
+    },
+    {
+      "methodId": "T.RECYCLE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "keep_identity",
+        "explicit_reset"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "Z.TRANSFER"
+      ]
+    },
+    {
+      "methodId": "T.DESTROY",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "current_attachment_closure",
+        "end_once",
+        "joint_cleanup"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.MAP_QUERY",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "typed_location",
+        "bounded_path"
+      ],
+      "directWrites": [],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.MAP_FIELD",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "typed_location",
+        "declared_fields"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.ROLL",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "weights",
+        "rng_candidate",
+        "reroll_qualification"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.SET_FACE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "valid_die_face"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "H.GRANT",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_attachment_type",
+        "repeat_policy",
+        "acyclic_attachment",
+        "attachment_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "M.CREATE_T"
+      ]
+    },
+    {
+      "methodId": "T.MARKER_REMOVE",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": [
+        "T.DESTROY"
+      ]
+    },
+    {
+      "methodId": "T.MARKER_COUNT",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "count_range",
+        "valid_marker"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "T.REATTACH",
+      "version": "0.1.0",
+      "receiverType": "material",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_attachment_type",
+        "acyclic_attachment",
+        "attachment_capacity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.ENTER",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "new_state_identity"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.INPUT",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "ingress",
+      "allowedSegments": [
+        "ingress"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "state_receiver",
+        "request_identity",
+        "authorized_admission"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.LOCK",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "input_close",
+      "allowedSegments": [
+        "input_close"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "state_receiver",
+        "eligibility_recheck",
+        "missing_branch"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.TRANSITION",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "frozen_exit_set",
+        "result_joint_control"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.SUSPEND",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "preserve_identity",
+        "depth_limit"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.RESUME",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "old_selected_first",
+        "current_method_preconditions"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.FINISH",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "result_control",
+      "allowedSegments": [
+        "result_control"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "close_dependencies",
+        "end_once"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.RECOVER",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "recovery",
+      "allowedSegments": [
+        "recovery"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "pending_segment_only"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.STEP",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "joint_step_commit",
+        "unique_step_receipt"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "H.READ",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "query",
+      "allowedSegments": [
+        "query"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "declared_field",
+        "authorized_reads"
+      ],
+      "directWrites": [],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "H.WRITE",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "field_type_unit_range",
+        "write_only_actual_host"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "H.TIMER",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_timer_host",
+        "generation",
+        "live_host",
+        "write_only_host_and_scheduler"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "H.REGISTER",
+      "version": "0.1.0",
+      "receiverType": "match+player+material+region+flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "allowed_register_host",
+        "allocation_identity",
+        "capacity",
+        "release_once",
+        "write_only_host_and_release_record"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "player",
+          "path": ""
+        },
+        {
+          "ownerRef": "material",
+          "path": ""
+        },
+        {
+          "ownerRef": "region",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    },
+    {
+      "methodId": "F.START_CHILD",
+      "version": "0.1.0",
+      "receiverType": "flow",
+      "parameters": [],
+      "returnType": "object",
+      "readPhase": "segment",
+      "allowedSegments": [
+        "segment"
+      ],
+      "preconditions": [
+        "same_match",
+        "live_receiver",
+        "flow_receiver",
+        "new_flow_identity",
+        "explicit_parent_return"
+      ],
+      "directWrites": [
+        {
+          "ownerRef": "match",
+          "path": ""
+        },
+        {
+          "ownerRef": "flow",
+          "path": ""
+        }
+      ],
+      "delegatedCalls": []
+    }
+  ],
+  "queryConfigs": [
+    {
+      "queryId": "Q.PATTERN",
+      "version": "0.1.0"
+    },
+    {
+      "queryId": "Q.COLLECTION",
+      "version": "0.1.0"
+    }
+  ],
+  "composeConfigs": [
+    {
+      "composeId": "C.COMPOSE",
+      "version": "0.1.0"
+    }
+  ]
+}

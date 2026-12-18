@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "files": {
+    "author-package.schema.json": "b930561137c61169368a252d3a916f731a8d26a333ba7f1c5878adaac293edea",
+    "compiled-package.schema.json": "7624c0dc479c22b45eb7c12954bbc575d578a95699ba76953a9316b7bb53bf2b",
+    "debug.schema.json": "38c5f0cd4d0e89470e27f0254dee4411c6fcacc3834ed6d7a71d123f366e2b13",
+    "diagnostic.schema.json": "1f5faed2b3cb32657037adb92b68e7708868a66e9e59d677cba0f91807e55721",
+    "error-codes.json": "09b3ac47272b70c80523c4cbda7df31f5c30957145f90bc77815eb0bee1a3877",
+    "event.schema.json": "fdabed90898151d670fb5f9bc2a633ba78031b18d4afcb0351b506a47049d1f3",
+    "identity.schema.json": "46e7d16c531dc9df8b750c4f87579a9873e7ba3d9b8ee42ff85930aa2c9e92fc",
+    "interfaces.schema.json": "30c612ff0cf3095d6901afad1380e5288083d34f3bd6fc621290c8a63a5ca3e7",
+    "invocation.schema.json": "f84e22adb353893749b6fc4d67cc12709ea771bd6d09f1945166dfcd60895292",
+    "method-catalog.json": "3537de718b927100680a19c73bf050065221df55bcfda1df273c385a21f0cde4",
+    "method-catalog.schema.json": "80de858fec2d01aaca62ebb807adfdce9b4355781a301fa931f1fc48f80457de",
+    "player-view.schema.json": "a4735c0b2201c9e1dd6574cf61f29bfdde8713180597399692e7b4d7636610d2",
+    "presentation.schema.json": "0f326d560ad0d550e84f0c699f0ddee6c70fc62e6183a0a4184d6177c7e36ea4",
+    "runtime-record.schema.json": "7a23b9fc401e5be4d9722b4357f242a506d8c25489b3050e745368837b632b49",
+    "scheduler.schema.json": "bb2a6bcd4df675e92185a7945233d000e5a0aefb97ff98009d42d40a4b4ee919",
+    "segment.schema.json": "cdaf7238d4b1e38881fffaf602909e8b73ea90b95368d323da9f64ce2f4d7e00",
+    "snapshot.schema.json": "c621a0ec4443f04df20649e45a767387bf99d7baa2cdff9df34f0999adb15626",
+    "trace-matrix.json": "7e9cf88e61834ca3b77c736c7eb51931a77e13e76beb40c40033d9b66152d942",
+    "value.schema.json": "5700b6dd74cec69896943f60950b5194c5026e67e6e05e9fbbc5c9b278404e8b",
+    "version.json": "893c1cc8e132dbf8a0447b90e3637dba43104dee947f19cfa855dae19af610b9"
+  }
+}

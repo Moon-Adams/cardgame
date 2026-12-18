@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.1.7/segment.schema.json",
+  "title": "S06 事务与段（PlanContext / SegmentPlan / CommitReceipt）",
+  "$comment": "支付段与结果段分别提交；结果失败保留已提交支付。稳定段身份与每次尝试身份分别保存。",
+  "$defs": {
+    "PlanContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matchId",
+        "segmentId",
+        "attemptId",
+        "baseRevision"
+      ],
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurrenceId": {
+          "type": "string"
+        },
+        "segmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "caller": {
+          "type": "string"
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "workspace": {
+          "type": "object"
+        },
+        "rngCursor": {
+          "type": "object"
+        },
+        "budget": {
+          "type": "object"
+        }
+      }
+    },
+    "SegmentPlan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "intentDigest",
+        "baseRevision",
+        "changes"
+      ],
+      "properties": {
+        "intentDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "changes": {
+          "type": "array"
+        },
+        "indexChanges": {
+          "type": "array"
+        },
+        "rngUpdates": {
+          "type": "array"
+        },
+        "quotaUpdates": {
+          "type": "array"
+        },
+        "workUpdates": {
+          "type": "array"
+        },
+        "factDrafts": {
+          "type": "array"
+        },
+        "control": {
+          "type": "object"
+        },
+        "nextCursor": {
+          "type": "object"
+        }
+      }
+    },
+    "CommitReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segmentId",
+        "attemptId",
+        "intentDigest",
+        "committedRevision"
+      ],
+      "properties": {
+        "segmentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intentDigest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "planDigest": {
+          "type": "string"
+        },
+        "committedRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "facts": {
+          "type": "array"
+        },
+        "nextCursor": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

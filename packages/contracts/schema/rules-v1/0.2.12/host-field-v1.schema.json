@@ -1,0 +1,142 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "host-field/1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "match",
+            "player",
+            "material",
+            "region",
+            "flow"
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "stateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "instanceId"
+      ]
+    },
+    "field": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "type": {
+      "enum": [
+        "integer",
+        "string",
+        "bool"
+      ]
+    },
+    "source": {
+      "enum": [
+        "fixed",
+        "instance",
+        "difference"
+      ]
+    },
+    "default": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "initial": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "reset": {
+      "type": [
+        "string",
+        "integer",
+        "boolean",
+        "null"
+      ]
+    },
+    "nullable": {
+      "type": "boolean"
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "min": {
+      "type": "integer"
+    },
+    "max": {
+      "type": "integer"
+    },
+    "writes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "set",
+          "add",
+          "subtract",
+          "reset"
+        ]
+      }
+    },
+    "left": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "right": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "view": {
+      "enum": [
+        "public",
+        "owner",
+        "rule"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "id",
+    "target",
+    "field",
+    "type",
+    "source",
+    "writes",
+    "view"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/host-field-v1.schema.json",
+  "title": "Host field declaration in queries and readPlans"
+}

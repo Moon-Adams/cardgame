@@ -1,0 +1,725 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/0.2.12/host-lifecycle-v1.schema.json",
+  "title": "Host timers, registers, notices and release receipts",
+  "$defs": {
+    "HostTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "match",
+            "player",
+            "region",
+            "material",
+            "flow"
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "stateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "instanceId"
+      ],
+      "if": {
+        "required": [
+          "stateId"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "flow"
+          }
+        }
+      }
+    },
+    "HostRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "match",
+            "player",
+            "region",
+            "material",
+            "flow",
+            "state"
+          ]
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "matchId",
+        "kind",
+        "instanceId"
+      ]
+    },
+    "Atom": {
+      "oneOf": [
+        {
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "matchId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "kind": {
+              "enum": [
+                "player",
+                "region",
+                "material"
+              ]
+            },
+            "instanceId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "matchId",
+            "kind",
+            "instanceId"
+          ]
+        }
+      ]
+    },
+    "Value": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Atom"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Atom"
+          },
+          "maxItems": 256
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Atom"
+          },
+          "maxProperties": 64
+        }
+      ]
+    },
+    "Service": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "clock",
+            "input",
+            "register"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "input",
+              "register"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "id"
+        ]
+      }
+    },
+    "Timer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/HostTarget"
+        },
+        "timerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "unit": {
+          "enum": [
+            "tick",
+            "second",
+            "millisecond"
+          ]
+        },
+        "duration": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "start": {
+          "enum": [
+            "automatic",
+            "manual"
+          ]
+        },
+        "while": {
+          "enum": [
+            "always",
+            "eligible"
+          ]
+        },
+        "suspension": {
+          "enum": [
+            "pause",
+            "continue"
+          ]
+        },
+        "service": {
+          "$ref": "#/$defs/Service"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "start",
+              "pause",
+              "resume",
+              "adjust",
+              "cancel"
+            ]
+          },
+          "maxItems": 5,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "output": {
+          "enum": [
+            "empty",
+            "default",
+            "specified"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "delivery": {
+          "enum": [
+            "global",
+            "state",
+            "both"
+          ]
+        }
+      },
+      "required": [
+        "target",
+        "timerId",
+        "unit",
+        "duration",
+        "start",
+        "while",
+        "suspension",
+        "service",
+        "allowed",
+        "output",
+        "delivery"
+      ],
+      "if": {
+        "properties": {
+          "output": {
+            "const": "specified"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "value"
+        ]
+      }
+    },
+    "Register": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "$ref": "#/$defs/HostTarget"
+        },
+        "registerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "type": {
+          "enum": [
+            "integer",
+            "bool",
+            "string",
+            "enum",
+            "reference",
+            "record",
+            "list"
+          ]
+        },
+        "enumValues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "write": {
+          "enum": [
+            "append",
+            "replaceOwn"
+          ]
+        },
+        "default": {
+          "$ref": "#/$defs/Value"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "write",
+              "seal",
+              "release"
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "release": {
+          "enum": [
+            "manual",
+            "deadline",
+            "capacity"
+          ]
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "endEventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "endRequired": {
+          "type": "boolean"
+        },
+        "view": {
+          "enum": [
+            "rule",
+            "owner",
+            "public"
+          ]
+        }
+      },
+      "required": [
+        "target",
+        "registerId",
+        "type",
+        "capacity",
+        "write",
+        "allowed",
+        "release",
+        "view"
+      ]
+    },
+    "AuthorLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "host-lifecycle/1"
+        },
+        "timers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Timer"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "registers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Register"
+          },
+          "maxItems": 256,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "version",
+        "timers",
+        "registers"
+      ]
+    },
+    "CompiledLifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "host-lifecycle/1"
+        },
+        "rules": {
+          "$ref": "#/$defs/AuthorLifecycle"
+        },
+        "sourcePath": {
+          "const": "/initialSetup/hostLifecycle"
+        }
+      },
+      "required": [
+        "kind",
+        "rules",
+        "sourcePath"
+      ]
+    },
+    "TimerCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slotRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "timerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "operation": {
+              "enum": [
+                "start",
+                "pause",
+                "resume",
+                "adjust",
+                "cancel"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "timerId",
+            "operation"
+          ]
+        },
+        "deadline": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "slotRef",
+        "deadline"
+      ]
+    },
+    "RegisterCall": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slotRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "registerId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "operation": {
+              "enum": [
+                "write",
+                "seal",
+                "release"
+              ]
+            },
+            "submitter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "registerId",
+            "operation"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/Value"
+        }
+      },
+      "required": [
+        "slotRef",
+        "value"
+      ]
+    },
+    "Notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "timerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "schedule": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "deadline": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "hostRef",
+        "timerId",
+        "generation",
+        "schedule",
+        "deadline"
+      ]
+    },
+    "TimerState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "timerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "schedule": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "running",
+            "paused",
+            "expired",
+            "cancelled"
+          ]
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "startedAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "hostRef",
+        "timerId",
+        "generation",
+        "schedule",
+        "deadline",
+        "status",
+        "remaining",
+        "startedAt"
+      ]
+    },
+    "DueRound": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Notice"
+          },
+          "maxItems": 65536,
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "at",
+        "items"
+      ]
+    },
+    "Release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "releaseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hostRef": {
+          "$ref": "#/$defs/HostRef"
+        },
+        "registerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "reason": {
+          "enum": [
+            "normal",
+            "deadline",
+            "capacity",
+            "end"
+          ]
+        },
+        "usedDefault": {
+          "type": "boolean"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "submitter": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "value": {
+                "$ref": "#/$defs/Value"
+              }
+            },
+            "required": [
+              "id",
+              "submitter",
+              "value"
+            ]
+          }
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "releaseId",
+        "hostRef",
+        "registerId",
+        "generation",
+        "reason",
+        "usedDefault",
+        "entries"
+      ]
+    }
+  }
+}

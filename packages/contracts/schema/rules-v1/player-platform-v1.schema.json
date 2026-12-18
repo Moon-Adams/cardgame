@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/player-platform-v1.schema.json",
+  "title": "本机游玩平台请求与回复 player-platform/1",
+  "description": "P01 传输层。请求与回复分别验证 $defs/request 和 $defs/reply。宿主负责令牌、窗口、身份和投影一致性。",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/reply"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?(?![\\s\\S])"
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "create"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "packageBase64": {
+              "type": "string",
+              "minLength": 1,
+              "contentEncoding": "base64"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "packageBase64"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "take"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "packageDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "takeToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "matchId",
+            "packageDigest",
+            "takeToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "view"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "packageDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "seatToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "matchId",
+            "packageDigest",
+            "seatToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "submit"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "packageDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "seatToken": {
+              "$ref": "#/$defs/id"
+            },
+            "actionId": {
+              "$ref": "#/$defs/id"
+            },
+            "snapshotId": {
+              "$ref": "#/$defs/id"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "viewGeneration": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "windowId": {
+              "$ref": "#/$defs/id"
+            },
+            "arguments": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "matchId",
+            "packageDigest",
+            "seatToken",
+            "actionId",
+            "snapshotId",
+            "revision",
+            "viewGeneration",
+            "windowId",
+            "arguments"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "handoff"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "matchId": {
+              "$ref": "#/$defs/id"
+            },
+            "packageDigest": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "recoveryToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "matchId",
+            "packageDigest",
+            "recoveryToken"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "neutral": {
+      "type": "object",
+      "properties": {
+        "seatLabel": {
+          "$ref": "#/$defs/id"
+        },
+        "progress": {
+          "type": "string"
+        },
+        "handoffId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "seatLabel",
+        "progress",
+        "handoffId"
+      ],
+      "additionalProperties": false
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/id"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "matchId",
+        "packageDigest"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "$ref": "player-view/1/player-view.schema.json"
+    },
+    "choice": {
+      "type": "object",
+      "properties": {
+        "actionId": {
+          "$ref": "#/$defs/id"
+        },
+        "windowId": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/id"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "actionId",
+        "windowId",
+        "label",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "reply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "create"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "const": "handoff"
+            },
+            "screen": {
+              "$ref": "#/$defs/neutral"
+            },
+            "takeToken": {
+              "$ref": "#/$defs/id"
+            },
+            "recoveryToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "screen",
+            "takeToken",
+            "recoveryToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "handoff"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "const": "handoff"
+            },
+            "screen": {
+              "$ref": "#/$defs/neutral"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "screen"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "take"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "enum": [
+                "playing",
+                "result"
+              ]
+            },
+            "view": {
+              "$ref": "#/$defs/view"
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/choice"
+              }
+            },
+            "layout": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "seatToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "view",
+            "actions",
+            "layout",
+            "seatToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "view"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "enum": [
+                "playing",
+                "result"
+              ]
+            },
+            "view": {
+              "$ref": "#/$defs/view"
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/choice"
+              }
+            },
+            "layout": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "view",
+            "actions",
+            "layout"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "submit"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "enum": [
+                "playing",
+                "result"
+              ]
+            },
+            "view": {
+              "$ref": "#/$defs/view"
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/choice"
+              }
+            },
+            "layout": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "receiptId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "view",
+            "actions",
+            "layout",
+            "receiptId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "const": "submit"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "const": "handoff"
+            },
+            "screen": {
+              "$ref": "#/$defs/neutral"
+            },
+            "receiptId": {
+              "$ref": "#/$defs/id"
+            },
+            "takeToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "screen",
+            "receiptId",
+            "takeToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-platform/1"
+            },
+            "operation": {
+              "enum": [
+                "create",
+                "take",
+                "view",
+                "submit",
+                "handoff"
+              ]
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/id"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "code",
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/editor-material-appearance/1.0.0/appearance.schema.json",
+  "title": "物料定义牌面配置 1.0.0",
+  "$comment": "嵌入 Definition(kind=material).body.appearance；命名唯一性、资产与内容引用由消费者语义校验，schema本身不证明这些跨对象条件。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "forms"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "forms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "formId",
+          "faces"
+        ],
+        "properties": {
+          "formId": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^\\S+$"
+          },
+          "faces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "faceId",
+                "style"
+              ],
+              "properties": {
+                "faceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S+$"
+                },
+                "style": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "backgroundColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9A-Fa-f]{6}$"
+                    },
+                    "fontSize": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "shape": {
+                      "enum": [
+                        "rectangle",
+                        "ellipse"
+                      ]
+                    },
+                    "imageAssetId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

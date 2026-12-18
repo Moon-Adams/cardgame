@@ -1,0 +1,57 @@
+{
+  "id": "local-player-handoff-v1.1",
+  "status": "frozen-for-implementation",
+  "scope": "local cooperative two-player editor playtest",
+  "authorSchema": "existing project version",
+  "route": "POST /api/local-player",
+  "issue": "author launches playtest; host owns session and first seat; player receives only an opaque local play handle",
+  "request": {
+    "playHandle": "<opaque>",
+    "requestId": "<id>",
+    "operation": "view | take | submit | passResult",
+    "args": "submit: cardId, roundId, roundGeneration; view/take/passResult: empty"
+  },
+  "phases": [
+    "handoff",
+    "choose",
+    "result",
+    "closed"
+  ],
+  "replyFields": [
+    "phase",
+    "seat",
+    "progress",
+    "roundId",
+    "roundGeneration",
+    "choices",
+    "resultRows",
+    "nextHandle"
+  ],
+  "visibility": "choices only for active choosing seat, resultRows only for active result-viewing seat; neutral handoff returns seat label and public progress only",
+  "result": "last committed record, result-view-binding-v1, player viewer; missing config uses existing public exit, scores and lifecycle",
+  "advance": "submit derives player from host seat; after last valid submission use existing comparison once. Hand device over before each private view; rotate opaque handle when changing seat. No debug session identifier in player reply.",
+  "example": {
+    "request": {
+      "operation": "view",
+      "requestId": "v1",
+      "playHandle": "<current>",
+      "args": {}
+    },
+    "response": {
+      "phase": "handoff",
+      "seat": "p2",
+      "progress": {
+        "submitted": 1,
+        "total": 2
+      }
+    }
+  },
+  "supersedes": "local-player-handoff-v1",
+  "resultHandoff": {
+    "from": "result after take",
+    "operation": "passResult",
+    "effect": "hide private rows; rotate handle; neutral handoff to next result seat. After both seats pass, use the new live input round or close if the host ended.",
+    "read": "view and repeated view keep the same seat and result",
+    "reject": "wrong phase or stale handle: keep current phase, progress and score"
+  }
+}

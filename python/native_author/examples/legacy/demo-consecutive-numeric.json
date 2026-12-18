@@ -1,0 +1,95 @@
+{
+  "format": "cardgame-rules-project",
+  "formatVersion": "1.0.0",
+  "document": {
+    "schemaVersion": "0.2.1",
+    "semanticVersion": "0.2.1",
+    "packageId": "demo-consecutive-numeric",
+    "revision": 1,
+    "definitions": [
+      {
+        "kind": "real_state",
+        "id": "game",
+        "fields": [
+          "pc"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "id": "main",
+        "states": [
+          "s1",
+          "s2"
+        ]
+      }
+    ],
+    "queries": [
+      {
+        "id": "q1",
+        "expression": {
+          "basis": "committed_state",
+          "nodes": [
+            {
+              "id": "values",
+              "kind": "constant",
+              "type": {
+                "type": "bounded_set",
+                "itemType": "integer"
+              },
+              "literal": {
+                "type": "bounded_set",
+                "value": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "id": "step",
+              "kind": "constant",
+              "type": {
+                "type": "integer"
+              },
+              "literal": {
+                "type": "integer",
+                "value": 1
+              }
+            },
+            {
+              "id": "seq",
+              "kind": "tool",
+              "type": {
+                "type": "bool"
+              },
+              "tool": "consecutive_numeric",
+              "args": [
+                {
+                  "param": "values",
+                  "from": "values"
+                },
+                {
+                  "param": "step",
+                  "from": "step"
+                }
+              ]
+            }
+          ],
+          "exits": [
+            {
+              "id": "go",
+              "flow": "main",
+              "state": "s1",
+              "condition": "seq",
+              "target": "s2"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [],
+    "invocations": []
+  },
+  "materialImports": []
+}

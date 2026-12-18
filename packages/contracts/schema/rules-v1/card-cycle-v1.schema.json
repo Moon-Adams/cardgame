@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Flow.cardCycle (0.2.11 author session)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "card-cycle/1"
+    },
+    "inputRound": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deck": {
+      "type": "string",
+      "minLength": 1
+    },
+    "discard": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetScore": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "scoreRegions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "shuffleFirst": {
+      "type": "boolean"
+    },
+    "endEvents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "inputRound",
+    "deck",
+    "discard",
+    "targetScore",
+    "scoreRegions",
+    "shuffleFirst",
+    "endEvents"
+  ],
+  "additionalProperties": false
+}
