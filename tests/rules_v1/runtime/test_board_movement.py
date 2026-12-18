@@ -44,6 +44,62 @@ def route_doc():
 
 
 class MovementTests(unittest.TestCase):
+    def test_walk_all_keeps_each_intermediate_step_and_legacy_mode(self):
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                doc = route_doc()
+                rules = doc["initialSetup"]["movementRules"]
+                rules["routes"][0]["stops"][1].pop("eventId")
+                if enabled:
+                    rules.update(version="movement/2", walkAll=["roll"])
+                manager, session = open_match(doc)
+                manager.schedule_command(session.session_id, "go", "advance")
+                state = session.runtime.state
+                self.assertEqual(state.placements["blue"].region_id, "finish" if enabled else "middle")
+                self.assertEqual(state.placements["red"].region_id, "start")
+                records = state.movement_data["records"]
+                self.assertEqual([r["region"] for r in records if r["operation"] == "step"],
+                                 ["middle", "finish"] if enabled else ["middle"])
+                self.assertEqual(state.movement_data["active"]["blue"]["phase"],
+                                 "complete" if enabled else "ready")
+
+    def test_walk_all_cannot_skip_an_arrival_or_use_another_method(self):
+        from rules_v1.compiler.board_movement import compile_movement
+        for action in ("roll", "change", "unknown"):
+            doc = route_doc()
+            doc["initialSetup"]["movementRules"].update(version="movement/2", walkAll=[action])
+            with self.assertRaises(ValueError):
+                compile_movement(doc)
+
+    def test_landing_returns_other_groups_only_on_the_last_selected_stop(self):
+        for steps, locations, returned in ((2, ["B","C"], ["red","gold"]), (2, ["B"], []),
+                                            (1, ["B","C"], ["passing"])):
+            with self.subTest(steps=steps, locations=locations):
+                doc = route_doc()
+                doc["invocations"][0]["parameters"]["steps"] = steps
+                setup = doc["initialSetup"]
+                rules = setup["movementRules"]
+                rules.update(version="movement/2", walkAll=["roll"])
+                route = rules["routes"][0]
+                route["stops"][1].pop("eventId")
+                next(row for row in setup["placements"] if row["member"] == "red")["region"] = "finish"
+                for piece in ("gold", "ally", "visitor", "passing"):
+                    route["pieces"].append(piece)
+                    setup["materials"].append(dict(id=piece, definitionId="pawn"))
+                    setup["placements"].append(dict(member=piece, region="middle" if piece == "passing" else "finish"))
+                setup["landingRules"] = [dict(version="landing/1", mapId="route", locations=locations,
+                    groups=[dict(id="sky", homeRegion="start", pieces=["blue", "ally"]),
+                            dict(id="sun", homeRegion="start", pieces=["red", "gold", "passing"])])]
+                manager, session = open_match(doc)
+                manager.schedule_command(session.session_id, "go", "advance")
+                state = session.runtime.state
+                self.assertEqual(state.placements["blue"].region_id, "middle" if steps == 1 else "finish")
+                for piece in ("red", "gold", "ally", "visitor", "passing"):
+                    original = "middle" if piece == "passing" else "finish"
+                    self.assertEqual(state.placements[piece].region_id, "start" if piece in returned else original)
+                self.assertCountEqual([r["piece"] for r in state.movement_data["records"]
+                                       if r["operation"] == "return"], returned)
+
     def test_dynamic_move(self):
         for kind in ("piece", "integer", "roll"):
             with self.subTest(kind=kind):

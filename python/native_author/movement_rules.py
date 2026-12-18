@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .host_rules import SEGMENTS, FieldError, _result_controls, _row_index, _set_row, supported, write_placements
-from .material_document import Diagnostic, EditResult
+from .material_document import Diagnostic, EditResult, SAFE_INTEGER
 from .match_options import match_option_definitions
 from .rules_document import validate_rules_project
 from .rules_locations import _definitions_by_id, location_candidates
@@ -15,6 +15,14 @@ from .rules_spatial import region_ids
 
 PATH = "/initialSetup/movementRules"
 VERSION = "movement/1"
+WALK_ALL_VERSION = "movement/2"
+GUARD_VERSION = "movement/3"
+LANDING_VERSION = "landing/1"
+LANDING_PATH = "/initialSetup/landingRules"
+FINISH_ORDER_VERSION = "finish-order/1"
+FINISH_ORDER_PATH = "/initialSetup/finishOrders"
+TURN_VERSION = "movement-turn/1"
+TURN_PATH = "/initialSetup/movementTurn"
 METHODS = {
     "T.MOVE": "沿路径移动",
     "T.RELOCATE": "直接移送",
@@ -35,6 +43,8 @@ class MovementCall:
     receiver: str
     parameters: Mapping[str, Any]
     binding: Mapping[str, str] | None = None
+    walk_all: bool = False
+    guard: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -48,6 +58,182 @@ class MoveRuleEdit:
 def routes(project):
     setup = project["document"].get("initialSetup") or {}
     return (setup.get("movementRules") or {}).get("routes", ())
+
+
+def landing_rules(project):
+    setup = project["document"].get("initialSetup") or {}
+    return setup.get("landingRules", ())
+
+
+def _available_map_routes(project, existing, editing):
+    occupied = {row.get("mapId") for row in existing}
+    return {row["mapId"]: row for row in routes(project)
+            if row["mapId"] == editing or row["mapId"] not in occupied}
+
+
+def landing_routes(project, *, editing=None):
+    return _available_map_routes(project, landing_rules(project), editing)
+
+
+def finish_orders(project):
+    setup = project["document"].get("initialSetup") or {}
+    return setup.get("finishOrders", ())
+
+
+def finish_order_routes(project, *, editing=None):
+    return _available_map_routes(project, finish_orders(project), editing)
+
+
+def landing_locations(route):
+    return {stop["locationId"]: stop["regionId"] for stop in route["stops"]}
+
+
+def suggest_landing_groups(project, route, selected, groups):
+    """Suggest memberships from initial placement, leaving existing groups intact."""
+    setup = project["document"].get("initialSetup") or {}
+    present = {row["member"]: row["region"] for row in setup.get("placements", ())}
+    stops = landing_locations(route)
+    excluded = {stops[location] for location in selected if location in stops}
+    valid_regions = set(region_ids(project)) - excluded
+    assigned = {piece for group in groups for piece in group["pieces"]}
+    ideas = {}
+    for piece in route["pieces"]:
+        home = present.get(piece)
+        if piece not in assigned and home in valid_regions:
+            ideas.setdefault(home, []).append(piece)
+    ids = {group["id"] for group in groups}
+    suggestions = []
+    for home, pieces in ideas.items():
+        identifier, index = home, 2
+        while identifier in ids:
+            identifier = f"{home}-{index}"
+            index += 1
+        suggestions.append({"id": identifier, "homeRegion": home, "pieces": pieces})
+        ids.add(identifier)
+    return suggestions
+
+
+def movement_turn(project):
+    return (project["document"].get("initialSetup") or {}).get("movementTurn")
+
+
+def movement_turn_states(project):
+    doc = project["document"]
+    start = (doc.get("initialSetup") or {}).get("flowStart") or {}
+    flow_id = start.get("flowId")
+    flow = next((row for row in doc.get("flows", ()) if row["id"] == flow_id), {})
+    players = {row["id"] for row in doc.get("definitions", ()) if row["kind"] == "player"}
+    occupied = {row["stateId"] for row in flow.get("inputRounds") or ()}
+    return {(flow_id, state["id"]): list(state["actors"])
+            for state in start.get("states", ())
+            if len(players) >= 2 and state["id"] not in occupied and state["id"] in flow.get("states", ())
+            and state.get("input") == "open" and set(state.get("actors") or ()) == players}
+
+
+def movement_turn_actions(project, flow_id, state_id):
+    """List dedicated author calls for the selected open state."""
+    doc = project["document"]
+    setup = doc.get("initialSetup") or {}
+    dice = setup.get("facilityDice") or {}
+    die_ids = {row["instanceId"] for row in dice.get("dice", ())
+               if row.get("faces") and all(type(face.get("value")) is int and 1 <= face["value"] <= 10_000
+                                           for face in row["faces"])}
+    players = set(movement_turn_states(project).get((flow_id, state_id), ()))
+    placed = {row["member"] for row in setup.get("placements", ())}
+    relations = {row["id"]: row for row in (setup.get("tableSetup") or {}).get("relations", ())
+                 if row.get("kind") in ("material", "pawn")}
+    registry = _movement_config(project)
+    conflicting = {row["invocationId"] for key in ("bindings", "guards") for row in registry.get(key, ())}
+    roll_profiles = {row["invocationId"]: row for row in dice.get("rolls", ())}
+    branches = {row["invocationId"]: row for row in setup.get("branchRules", ())}
+    walk_all = set(walk_all_calls(project))
+    eligible = {}
+    for call in doc.get("invocations", ()):
+        method = call.get("methodBinding", {}).get("methodId")
+        if method not in ("T.ROLL", "T.MOVE", "T.RELOCATE") or call.get("flowId") != flow_id:
+            continue
+        receiver = call.get("receiverBinding", {})
+        if receiver.get("kind") != "material":
+            continue
+        identifier = call["id"]
+        placements = list(write_placements(doc, identifier))
+        if len(placements) != 1:
+            continue
+        event, segment, _ = placements[0]
+        segments = event["segments"]
+        if (segment != "result" or event["id"] != call.get("eventId") or event["flowId"] != flow_id
+                or event.get("binding", {}).get("state") != state_id or segments.get("paymentInvocationIds")
+                or any(event.get(key) for key in ("trigger", "condition", "conditionGraph", "control", "quota"))
+                or segments.get("resultInvocationIds") != [identifier]):
+            continue
+        if method != "T.ROLL" and identifier in conflicting:
+            continue
+        if method == "T.MOVE":
+            branch = branches.get(identifier, {})
+            if (identifier not in walk_all or branch.get("routeOptionsVersion") != 3
+                    or branch.get("mode") != "fixed" or branch.get("overshoot") != "bounce"
+                    or call.get("parameters") != {"steps": 1}):
+                continue
+        elif method == "T.ROLL":
+            profile = roll_profiles.get(identifier, {})
+            die = receiver.get("instanceId")
+            relation = relations.get(die, {})
+            if (die not in die_ids or die not in placed or call.get("parameters") != {}
+                    or "rerollOf" in profile or profile.get("dice", [die]) != [die]
+                    or relation.get("owner") is not None
+                    or ("controllers" in relation and set(relation["controllers"]) != players)):
+                continue
+        else:
+            region = call.get("parameters", {}).get("target", {}).get("region")
+            if not region or call["parameters"] != {"target": {"region": region}}:
+                continue
+        eligible[identifier] = (call, event)
+    return eligible
+
+
+def movement_turn_members(project):
+    setup = project["document"].get("initialSetup") or {}
+    owners = {row["id"]: row["owner"] for row in (setup.get("tableSetup") or {}).get("relations", ())
+              if row.get("kind") in ("pawn", "material") and row.get("owner")
+              and row["owner"] in row.get("controllers", [row["owner"]])}
+    homes = {row["member"]: row["region"] for row in setup.get("placements", ())}
+    return owners, homes
+
+
+def _movement_config(project):
+    setup = project["document"].get("initialSetup") or {}
+    return setup.get("movementRules") or {}
+
+
+def walk_all_calls(project):
+    return _movement_config(project).get("walkAll", ())
+
+
+def move_guard(project, invocation_id):
+    return next((row for row in _movement_config(project).get("guards", ())
+                 if row.get("invocationId") == invocation_id), None)
+
+
+def _result_position(doc, order):
+    if not order:
+        return 0
+    tail = next((row for row in doc.get("invocations", ()) if row["id"] == order[-1]), {})
+    if tail.get("methodBinding", {}).get("methodId") in _result_controls() or "expansionBinding" in tail:
+        return len(order) - 1
+    return len(order)
+
+
+def guard_rolls(project, event_id, invocation_id):
+    """Return result-segment rolls before the existing or normally appended move."""
+    doc = project["document"]
+    event = next((row for row in doc.get("events", ()) if row["id"] == event_id), {})
+    order = (event.get("segments") or {}).get(SEGMENTS["result"], ())
+    position = order.index(invocation_id) if invocation_id in order else _result_position(doc, order)
+    rolls = {row["id"] for row in doc.get("invocations", ()) if (
+        row.get("flowId") == event.get("flowId") and row.get("eventId") == event_id
+        and row.get("methodBinding", {}).get("methodId") == "T.ROLL"
+    )}
+    return [key for key in dict.fromkeys(order[:position]) if key in rolls]
 
 
 def calls(project):
@@ -121,17 +307,43 @@ def _stage_route(project, edit):
         _validate_route(project, value)
         value = deepcopy(dict(value))
     _set_row(rows, positions[0] if positions else None, value)
-    if rows:
+    if rows or config.get("bindings") or config.get("walkAll") or config.get("guards"):
         setup["movementRules"] = config
     else:
         setup.pop("movementRules", None)
 
 
-def _check_call(project, call, event, *, check_route=False):
+def _check_guard(project, call, invocation_id):
+    path = f"{PATH}/guards/{invocation_id}"
+    guard = call.guard
+    if call.method_id != "T.RELOCATE" or call.segment != "result":
+        raise FieldError(path, "条件移送须使用结果段的「直接移送」。")
+    if not isinstance(guard, Mapping) or set(guard) != {"rollId", "total", "fromRegion"}:
+        raise FieldError(path, "请填写投掷、点数和棋子所在区域。")
+    if guard["rollId"] not in guard_rolls(project, call.event_id, invocation_id):
+        raise FieldError(path, "请选择本事件结果段中、先于移送执行的投掷。")
+    if type(guard["total"]) is not int or abs(guard["total"]) > SAFE_INTEGER:
+        raise FieldError(path, "点数须填写有效整数。")
+    if guard["fromRegion"] not in region_ids(project):
+        raise FieldError(path, "请选择棋子当前所在的区域。")
+
+
+def _check_call(project, call, event, *, invocation_id=None, check_route=False):
     path = "/invocations"
     method, receiver, params = call.method_id, call.receiver, call.parameters
     if method not in METHODS or not isinstance(params, Mapping):
         raise FieldError(path, "请选择移动或地图操作并填写参数。")
+    if call.guard is not None:
+        _check_guard(project, call, invocation_id)
+    if type(call.walk_all) is not bool or (call.walk_all and method != "T.MOVE"):
+        raise FieldError(path, "只有沿路径移动可选择一次走完。")
+    if call.walk_all:
+        route = next((row for row in routes(project) if receiver in row["pieces"]), None)
+        if route is None:
+            raise FieldError(path, f"要一次走完，请先把棋子「{receiver}」加入路线。")
+        stop = next((stop for stop in route["stops"] if stop.get("eventId")), None)
+        if stop is not None:
+            raise FieldError(path, f"地点「{stop['locationId']}」有到达事件，不能一次走完。请取消勾选后逐步移动。")
     maps = [row["mapId"] for row in routes(project)]
     pieces = [piece for row in routes(project) for piece in row["pieces"]] if check_route else piece_ids(project)
     if method == "F.STEP":
@@ -187,7 +399,7 @@ def _stage_call(project, edit):
         event = next((item for item in doc.get("events", ()) if item["id"] == call.event_id), None)
         if event is None or call.segment not in SEGMENTS or not isinstance(event.get("segments"), dict):
             raise FieldError("/events", "请选择带支付段或结果段的事件。")
-        _check_call(project, call, event)
+        _check_call(project, call, event, invocation_id=edit.identifier)
         method = call.method_id
         binding = existing.get("methodBinding", {})
         kind = {"F.STEP": "flow", "Z.SPATIAL": "region"}.get(method, "material")
@@ -207,21 +419,163 @@ def _stage_call(project, edit):
     else:
         source = None
     if destination is not None and source is not destination:
-        position = len(destination)
-        if call.segment == "result" and destination:
-            tail = next((item for item in rows if item["id"] == destination[-1]), {})
-            if tail.get("methodBinding", {}).get("methodId") in _result_controls() or "expansionBinding" in tail:
-                position -= 1
+        position = _result_position(doc, destination) if call.segment == "result" else len(destination)
         destination.insert(position, edit.identifier)
     _set_row(rows, index, row)
-    config = (doc.get("initialSetup") or {}).get("movementRules", {})
-    bindings = [b for b in config.get("bindings", ()) if b["invocationId"] != edit.identifier]
-    if call and call.binding and call.method_id == "T.MOVE":
-        bindings.append(dict(call.binding, invocationId=edit.identifier))
-    if bindings:
-        config["bindings"] = bindings
+    _update_call_config(doc, edit.identifier, call)
+
+
+def _update_action_setting(config, key, invocation_id, value):
+    entries = list(config.get(key, ()))
+    index = next((idx for idx, row in enumerate(entries) if row["invocationId"] == invocation_id), None)
+    if value is not None or index is not None:
+        _set_row(entries, index, dict(value, invocationId=invocation_id) if value is not None else None)
+    if entries:
+        config[key] = entries
     else:
-        config.pop("bindings", None)
+        config.pop(key, None)
+
+
+def _update_call_config(doc, invocation_id, call):
+    setup = doc.get("initialSetup") or {}
+    config = setup.get("movementRules") or {"version": VERSION, "routes": []}
+    binding = call.binding if call and call.method_id == "T.MOVE" and call.binding else None
+    _update_action_setting(config, "bindings", invocation_id, binding)
+    _update_action_setting(config, "guards", invocation_id, call.guard if call else None)
+
+    walk_all = list(config.get("walkAll", ()))
+    if call and call.walk_all and invocation_id not in walk_all:
+        walk_all.append(invocation_id)
+    elif not (call and call.walk_all) and invocation_id in walk_all:
+        walk_all.remove(invocation_id)
+    if walk_all:
+        config["walkAll"] = walk_all
+    else:
+        config.pop("walkAll", None)
+
+    if any(config.get(key) for key in ("routes", "bindings", "walkAll", "guards")):
+        config["version"] = GUARD_VERSION if config.get("guards") else WALK_ALL_VERSION if walk_all else VERSION
+        setup["movementRules"] = config
+        doc["initialSetup"] = setup
+    else:
+        setup.pop("movementRules", None)
+
+
+def _unique_names(value):
+    return (isinstance(value, list) and bool(value)
+            and all(isinstance(name, str) and name.strip() for name in value)
+            and len(set(value)) == len(value))
+
+
+def _validate_landing(project, row):
+    if not isinstance(row, Mapping) or set(row) != {"version", "mapId", "locations", "groups"}:
+        raise FieldError(LANDING_PATH, "请填写落点处理的地图、地点和棋子分组。")
+    map_id = row["mapId"]
+    route = next((route for route in routes(project) if route["mapId"] == map_id), None)
+    path = f"{LANDING_PATH}/{map_id}"
+    if route is None or row["version"] != LANDING_VERSION:
+        raise FieldError(path, "请为已有移动路线的棋盘配置落点处理。")
+    stops = landing_locations(route)
+    selected = row["locations"]
+    if not _unique_names(selected) or any(location not in stops for location in selected):
+        raise FieldError(path, "请勾选至少一个本地图的普通格，每个地点只能选择一次。")
+    allowed_homes = set(region_ids(project)) - {stops[location] for location in selected}
+    available_pieces = set(route["pieces"])
+    groups = row["groups"]
+    if not isinstance(groups, list) or len(groups) < 2:
+        raise FieldError(path, "请至少配置两组棋子。")
+    group_ids, assigned = set(), set()
+    for group in groups:
+        if not isinstance(group, Mapping) or set(group) != {"id", "homeRegion", "pieces"}:
+            raise FieldError(path, "每组都需要名称、送回区域和棋子。")
+        name, home, pieces = group["id"], group["homeRegion"], group["pieces"]
+        if not isinstance(name, str) or not name.strip() or name in group_ids:
+            raise FieldError(path, "请给每组填写不同的名称。")
+        if not isinstance(home, str) or home not in allowed_homes:
+            raise FieldError(path, f"「{name}」的送回区域必须已存在，且不属于勾选的普通格。")
+        if not _unique_names(pieces) or not set(pieces) <= available_pieces:
+            raise FieldError(path, f"请为「{name}」选择本地图的至少一枚棋子，每枚只选择一次。")
+        overlap = assigned.intersection(pieces)
+        if overlap:
+            raise FieldError(path, f"每枚棋子只能属于一组：{'、'.join(sorted(overlap))}。")
+        group_ids.add(name)
+        assigned.update(pieces)
+
+
+def _validate_finish_order(project, row):
+    if not isinstance(row, Mapping) or set(row) != {"version", "mapId", "rankLast", "groups"}:
+        raise FieldError(FINISH_ORDER_PATH, "请填写地图、末名设置和排名分组。")
+    map_id = row["mapId"]
+    path = f"{FINISH_ORDER_PATH}/{map_id}"
+    route = next((route for route in routes(project) if route["mapId"] == map_id), None)
+    if route is None or row["version"] != FINISH_ORDER_VERSION:
+        raise FieldError(path, "请为已有移动路线的地图配置终点与排名。")
+    if type(row["rankLast"]) is not bool:
+        raise FieldError(path, "请选择是否自动登记最后一组。")
+    groups = row["groups"]
+    if not isinstance(groups, list) or len(groups) < 2:
+        raise FieldError(path, "请至少配置两组参加排名的棋子。")
+    locations, available = landing_locations(route), set(route["pieces"])
+    names, assigned = set(), set()
+    for group in groups:
+        if not isinstance(group, Mapping) or set(group) != {"id", "pieces", "locationId"}:
+            raise FieldError(path, "每组都需要名称、参赛棋子和终点。")
+        name, pieces, finish = group["id"], group["pieces"], group["locationId"]
+        if not isinstance(name, str) or not name.strip() or name in names:
+            raise FieldError(path, "请给每个排名组填写不同的名称。")
+        if not isinstance(finish, str) or finish not in locations:
+            raise FieldError(path, f"请为「{name}」选择这张地图上的终点。")
+        if not _unique_names(pieces) or not set(pieces) <= available:
+            raise FieldError(path, f"请为「{name}」选择本地图的至少一枚棋子，每枚只选择一次。")
+        overlap = assigned.intersection(pieces)
+        if overlap:
+            raise FieldError(path, f"每枚棋子只能属于一个排名组：{'、'.join(sorted(overlap))}。")
+        names.add(name)
+        assigned.update(pieces)
+
+
+def _stage_map_rule(project, edit, *, key, path, title, validate):
+    setup = project["document"].setdefault("initialSetup", {})
+    rows = setup.get(key, [])
+    if not isinstance(rows, list):
+        raise FieldError(path, f"「{title}」需要配置列表。")
+    indices = [index for index, row in enumerate(rows)
+               if isinstance(row, Mapping) and row.get("mapId") == edit.identifier]
+    if (edit.create and indices) or (not edit.create and len(indices) != 1):
+        raise FieldError(path, f"每张地图只配置一条「{title}」。请编辑已有配置，或选择另一张地图。")
+    value = edit.value
+    if value is not None:
+        if not isinstance(value, Mapping) or value.get("mapId") != edit.identifier:
+            raise FieldError(path, "请选择原有地图。")
+        validate(project, value)
+        value = deepcopy(dict(value))
+    _set_row(rows, indices[0] if indices else None, value)
+    if rows:
+        setup[key] = rows
+    else:
+        setup.pop(key, None)
+
+
+def _validate_map_rules(project, rows, path, title, validate):
+    seen = set()
+    for row in rows:
+        validate(project, row)
+        if row["mapId"] in seen:
+            raise FieldError(path, f"「{row['mapId']}」已有{title}。")
+        seen.add(row["mapId"])
+
+
+def _stage_turn(project, edit):
+    setup = project["document"].setdefault("initialSetup", {})
+    original = setup.get("movementTurn")
+    if edit.create == (original is not None):
+        raise FieldError(TURN_PATH, "一个工程只配置一条轮流掷骰规则。请新增或编辑已有规则。")
+    if edit.value is None:
+        setup.pop("movementTurn")
+    elif not isinstance(edit.value, Mapping) or edit.value.get("version") != TURN_VERSION:
+        raise FieldError(TURN_PATH, "请配置轮流掷骰选棋。")
+    else:
+        setup["movementTurn"] = deepcopy(dict(edit.value))
 
 
 def stage_movement_edit(project, edit):
@@ -234,8 +588,16 @@ def stage_movement_edit(project, edit):
         _stage_route(project, edit)
     elif edit.collection == "calls":
         _stage_call(project, edit)
+    elif edit.collection == "landing":
+        _stage_map_rule(project, edit, key="landingRules", path=LANDING_PATH, title="落点碰撞",
+                        validate=_validate_landing)
+    elif edit.collection == "finish":
+        _stage_map_rule(project, edit, key="finishOrders", path=FINISH_ORDER_PATH, title="终点与排名",
+                        validate=_validate_finish_order)
+    elif edit.collection == "turn":
+        _stage_turn(project, edit)
     else:
-        raise FieldError(PATH, "请选择地图路线或事件动作。")
+        raise FieldError(PATH, "请选择地图路线、事件动作、落点碰撞、终点与排名或轮流掷骰选棋。")
 
 
 def apply_movement_rules(
@@ -257,7 +619,11 @@ def apply_movement_rules(
                 raise FieldError(PATH, f"路线 {row['mapId']} 的区域或棋子已用于其他路线：{names}。")
             used_regions.update(regions)
             used_pieces.update(pieces)
+        collisions, ranking = landing_rules(candidate), finish_orders(candidate)
+        _validate_map_rules(candidate, collisions, LANDING_PATH, "落点碰撞", _validate_landing)
+        _validate_map_rules(candidate, ranking, FINISH_ORDER_PATH, "终点与排名", _validate_finish_order)
         events = {event["id"]: event for event in candidate["document"].get("events", ())}
+        walk_all = walk_all_calls(candidate)
         for row in calls(candidate):
             method = row["methodBinding"]["methodId"]
             if method == "Z.SPATIAL":
@@ -265,14 +631,29 @@ def apply_movement_rules(
             event = events.get(row.get("eventId"))
             if event:
                 receiver = row.get("receiverBinding", {}).get("instanceId")
-                call = MovementCall(event["id"], "", method, receiver, row.get("parameters"))
-                _check_call(candidate, call, event, check_route=True)
-        if candidate["document"].get("initialSetup", {}).get("movementRules", {}).get("bindings"):
+                guard = move_guard(candidate, row["id"])
+                placements = list(write_placements(candidate["document"], row["id"])) if guard else ()
+                segment = placements[0][1] if len(placements) == 1 else ""
+                conditions = {key: value for key, value in guard.items() if key != "invocationId"} if guard else None
+                call = MovementCall(event["id"], segment, method, receiver, row.get("parameters"),
+                                    walk_all=row["id"] in walk_all, guard=conditions)
+                _check_call(candidate, call, event, invocation_id=row["id"], check_route=True)
+        config = _movement_config(candidate)
+        if (collisions or ranking or config.get("bindings")
+                or config.get("version") in (WALK_ALL_VERSION, GUARD_VERSION)):
             from rules_v1.compiler.board_movement import compile_movement
             compile_movement(dict(candidate["document"], definitions=match_option_definitions(candidate)))
         diagnostics = validate_rules_project(candidate)
         if diagnostics:
             return EditResult(None, diagnostics)
+        if movement_turn(candidate) is not None:
+            from rules_v1.compiler.movement_turn import compile_turn
+            from .rules_assembly import assemble_project
+
+            assembled = assemble_project(candidate, include_dependencies=True)
+            if not assembled.ok:
+                return EditResult(None, assembled.diagnostics)
+            compile_turn(assembled.document)
     except ValueError as error:
         return EditResult(None, [Diagnostic(getattr(error, "path", PATH), str(error))])
     return EditResult(candidate, detail={"changed": candidate != project})

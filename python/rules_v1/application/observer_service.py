@@ -15,7 +15,8 @@ from typing import TYPE_CHECKING, Mapping
 from ..compiler.observer_rules import KIND, _scalar
 from ..domain.region import allows_observation
 from ..runtime.host_end import SEAL_MARK
-from ..runtime.input_collection import choices, deadlines
+from ..domain.errors import BusinessFailure
+from ..runtime.input_collection import choices, deadlines, validate as validate_input
 from ..runtime.input_request import InputRequest
 
 if TYPE_CHECKING:
@@ -259,12 +260,25 @@ class ObserverService:
         else:
             options = [({"kind": "value", "value": value}, value, None)
                        for value in rule["options"]]
-        if phase:
-            from ..runtime.role_rules import choice_options
-            allowed = {v for _, v in choice_options(runtime, phase, player)}
-            options = [o for o in options if type(o[1]) is int and o[1] in allowed]
-            if not options:
-                return None, []
+        # The observer channel submits exactly one field. Advertise only choices
+        # that the current runtime can actually accept with that field.
+        parameter = rule["parameterId"]
+        valid = []
+        for option in options:
+            _, value, _ = option
+            if card and runtime._card_choice_reason(player, {parameter: value}) is not None:
+                continue
+            if collection:
+                if parameter != collection["field"]:
+                    continue
+                try:
+                    validate_input(runtime, player, value)
+                except BusinessFailure:
+                    continue
+            valid.append(option)
+        if not valid:
+            return None, []
+        options = valid
         context = {"stateInstance": bound["instanceId"], "inputVersion": runtime.revision,
                    "batchId": bound.get("roundId") or batch.round_id,
                    "roundId": batch.round_id, "roundGeneration": batch.view_generation}
@@ -273,7 +287,7 @@ class ObserverService:
                                     "options": [target for target, _, _ in options]}]}
         return entry, options
 
-    def _records(self, rules, allows, supplied, binding):
+    def _records(self, rules, allows, supplied, binding, player):
         runtime = self.runtime
         store = runtime.observer_state["recordIds"]
         records = []
@@ -297,9 +311,16 @@ class ObserverService:
                             "fields": _filtered_fields(values, rule.get("fields", {}), allows)})
 
         result = None
+        from .player_results import result_fields
+        if not _ended(runtime) and runtime.state.score_history and (rule := rules.get(("result", "intermediate"))):
+            if allows(rule["audience"]):
+                metrics = result_fields(runtime, player, "intermediate")
+                visible = _filtered_fields(metrics, rule.get("fields", {}), allows)
+                if visible:
+                    result = {"phase": "intermediate", "fields": visible}
         if _sealed_final(runtime) and (rule := rules.get(("result", "final"))):
             if allows(rule["audience"]):
-                values = {"lifecycle": "ended"}
+                values = {"lifecycle": "ended", **result_fields(runtime, player, "final")}
                 if getattr(runtime.state, "ending", None):
                     from ..runtime.host_fields import fields
                     from ..runtime.match_end import rules as end_plans
@@ -346,16 +367,29 @@ class ObserverService:
 
         regions, objects, targets = self._region_rows(principal, binding, rules, allows)
         entry, options = self._entry(principal, rules, allows, targets)
-        records, result = self._records(rules, allows, supplied, binding)
+        records, result = self._records(rules, allows, supplied, binding, player)
         if runtime.state.role_data:
             from ..runtime.role_rules import visible_roles
             records.extend(visible_roles(runtime, player))
         if runtime.state.vote_history:
             from ..runtime.vote_result import visible_votes
             records.extend(visible_votes(runtime))
-        if runtime.state.score_history:
+        if runtime.state.score_history and (not _ended(runtime) or _sealed_final(runtime)):
             from ..runtime.round_score import visible_scores
-            records.extend(visible_scores(runtime, player))
+            phase = "final" if _ended(runtime) else "intermediate"
+            disclosure = rules.get(("result", phase))
+            for record in visible_scores(runtime, player):
+                if disclosure:
+                    fields = disclosure.get("fields", {})
+                    subject = next(f["value"] for f in record["fields"] if f["fieldId"] == "playerId")
+                    audience = disclosure["audience"]
+                    def readable(name):
+                        key = "roundNumber" if name == "roundNumber" else f"{name}:{subject}"
+                        return key not in fields or (allows(audience) and allows(fields[key]))
+                    record["fields"] = [f for f in record["fields"] if readable(f["fieldId"])]
+                    if not any(f["fieldId"] not in ("playerId", "roundNumber") for f in record["fields"]):
+                        continue
+                records.append(record)
 
         def may_show_slots(key):
             region = runtime.state.regions.get(key)

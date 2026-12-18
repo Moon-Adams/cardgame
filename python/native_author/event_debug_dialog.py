@@ -1,6 +1,7 @@
 """Author-only event debugging on the rule editor's compiled match."""
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 import sqlite3
 
@@ -42,6 +43,81 @@ def _state_changes(before, after):
             current = _value(right[key]) if key in right else "（无）"
             changes.append(f"{title} · {key}\n  {previous}\n  → {current}")
     return changes
+
+
+def _dice_changes(records):
+    messages = []
+    for row in records:
+        results = row["results"]
+        faces = "、".join(f"{face['instanceId']}：{face['value']}（{face['face']}）" for face in results)
+        if row["operation"] == "set_face":
+            messages.append(f"指定骰面 · {faces}")
+            continue
+        action = "重掷" if row["operation"] == "reroll" else "掷骰"
+        values = [face["value"] for face in results]
+        total = f"，投掷总点数 {sum(values)}" if values and all(type(value) is int for value in values) else ""
+        messages.append(f"{action} · {faces}{total}")
+    return messages
+
+
+def _movement_changes(before, after, records):
+    messages = []
+    positions = dict(before.get("movementPositions", {}))
+    active = after.get("movementData", {}).get("active", {})
+    # One concise line per walk in this change set. Per-step records remain below.
+    first_step = {}
+    last_step = {}
+    for row in records:
+        if row["operation"] == "step":
+            first_step.setdefault(row["occurrence"], row["index"])
+            last_step[row["occurrence"]] = row["index"]
+    for row in records:
+        operation = row["operation"]
+        if operation == "step":
+            piece, target, index = row["piece"], row["region"], row["index"]
+            move = active.get(piece, {})
+            path = move.get("route", ()) if move.get("occurrence") == row["occurrence"] else ()
+            if index != last_step[row["occurrence"]]:
+                continue
+            start_index = first_step[row["occurrence"]] - 1
+            source = path[start_index] if 0 <= start_index < len(path) else positions.get(piece)
+            if path:
+                total = len(path) - 1
+                remaining = total - index
+                progress = f"本次已走 {index}/{total} 步"
+                if remaining > 0:
+                    progress += f"，余 {remaining} 步"
+                    if move.get("phase") == "ready" and row["occurrence"] in after.get("invalidMoves", ()):
+                        progress += "，流程已切换，余步不能继续"
+                    elif move.get("phase") == "ready":
+                        progress += "。请到「查看与续步」继续"
+                    if piece in after.get("simpleRoutes", ()):
+                        progress += "。需要连走时，到「地图与走棋 → 事件动作」勾选「一次走完」"
+                step = f"（{progress}）"
+            else:
+                step = f"（第 {index} 步）"
+        elif operation == "arrival":
+            messages.append(f"{row['piece']} 抵达终点，{row['group']} 已到 {row['arrived']}/{row['required']} 枚")
+            continue
+        elif operation == "rank":
+            note = "（最后一组）" if row["last"] else ""
+            messages.append(f"{row['group']} 第 {row['rank']} 名{note}")
+            continue
+        elif operation == "return":
+            messages.append(f"{row['by']} 停在 {row['source']}，{row['piece']} 返回 {row['region']}")
+            positions[row["piece"]] = row["region"]
+            continue
+        elif operation in ("T.PLACE", "T.RELOCATE"):
+            piece, target = row["receiver"], row["parameters"]["target"]["region"]
+            source, step = positions.get(piece), ""
+            if source == target:
+                continue
+        else:
+            continue
+        start = f"从 {source} " if source is not None else ""
+        messages.append(f"{piece} {start}移到 {target}{step}")
+        positions[piece] = target
+    return messages
 
 
 def _checked(widget):
@@ -216,9 +292,27 @@ class EventDebugDialog(QDialog):
                             ("罚牌", runtime.state.penalty_history)):
             if rows:
                 results[f"{label} · 第 {len(rows)} 次"] = rows[-1]
+        movement = deepcopy(runtime.state.movement_data)
+        invalid_moves = {
+            row["occurrence"] for row in movement.get("active", {}).values()
+            if runtime.flow_instance(row["flow"]) != row["source"] or not runtime.is_active_flow(row["flow"])
+        }
         return {**snapshot, "hostFields": values, "gameResults": results,
                 "regionContents": snapshot.get("regions", {}).get("regions", {}),
                 "placements": snapshot.get("regions", {}).get("placements", {}),
+                "facilityDiceRecords": deepcopy(runtime.state.facility_dice.get("records", [])),
+                "movementData": movement, "invalidMoves": invalid_moves,
+                "conditionalMoves": {
+                    event: sum(runtime._find_invocation(key)["methodBinding"]["methodId"] == "T.RELOCATE"
+                               for key in (item.get("segments") or {}).get("resultInvocationIds", ()))
+                    for event, item in runtime.compiled.eventIndex.items()
+                    if any(plan.get("kind") == "move-guard/1" and
+                           set(plan["guards"]).intersection((item.get("segments") or {}).get("resultInvocationIds", ()))
+                           for plan in runtime.compiled.readPlans)},
+                "simpleRoutes": {piece for plan in runtime.compiled.readPlans if plan.get("kind") == "movement/1"
+                                 for route in plan["routes"] if not any(s.get("eventId") for s in route["stops"])
+                                 for piece in route["pieces"]},
+                "movementPositions": {key: value.region_id for key, value in runtime.state.placements.items()},
                 "executions": list(runtime.execution_traces.values())}
 
     def _refresh(self):
@@ -360,11 +454,24 @@ class EventDebugDialog(QDialog):
             methods = [call["methodId"] for call in record["calls"] if "methodId" in call]
             if method := (record.get("control") or {}).get("methodId"):
                 methods.append(method)
+            expected = after.get("conditionalMoves", {}).get(record["eventId"], 0)
+            if record["segment"] == "result" and expected > methods.count("T.RELOCATE"):
+                lines.append("移送条件未满足，已跳过。请核对本次点数和移送前的棋子位置。")
             methods = " → ".join(methods)
             lines.append(f"{record['eventId']} · {stage}已提交" + (f" · {methods}" if methods else ""))
         values = _state_changes(before, after)
-        if lines or values:
-            self.changes.setPlainText("\n".join([*lines, "", *(values or ["当前快照字段没有变化。"])]).strip())
+        dice_records = [row for row in after.get("facilityDiceRecords", [])[len(before.get("facilityDiceRecords", [])):]
+                        if row.get("results")]
+        previous_moves = before.get("movementData", {}).get("records", [])
+        movement_records = after.get("movementData", {}).get("records", [])[len(previous_moves):]
+        brief = _dice_changes(dice_records) + _movement_changes(before, after, movement_records)
+        if brief or lines or values or movement_records:
+            sections = ["\n".join(brief), "\n".join(lines), "\n".join(values or ["当前快照字段没有变化。"])]
+            if dice_records or movement_records:
+                raw = [*(f"骰子 · {_value(row)}" for row in dice_records),
+                       *(f"移动 · {_value(row)}" for row in movement_records)]
+                sections.append("原始提交记录\n" + "\n".join(raw))
+            self.changes.setPlainText("\n\n".join(section for section in sections if section))
         return any(trace.get("phase") == "failed" for trace in traces)
 
     def _advance(self, action):

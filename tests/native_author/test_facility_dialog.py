@@ -14,6 +14,7 @@ from native_author.facility_dialog import (
     FacilityCallForm, FacilityEditor, FacilityInspector, FacilityProfileForm,
 )
 from native_author.facility_rules import FacilityCall, FacilityOrDiceEdit, apply_facility_or_dice
+from native_author.first_use_die import create_opening_die
 from native_author.rules_document import empty_rules_project, read_rules_project, save_rules_project
 from native_author.rules_window import RulesWindow
 from tests.rules_v1.runtime.test_facility_dice import _open, facility_dice_document
@@ -140,6 +141,24 @@ class FacilityQtTests(unittest.TestCase):
         trace = session.port.step()
         self.assertFalse(trace.diagnostic, trace.diagnostic)
         return manager, session
+
+    def test_first_roll_names_the_action_and_the_only_configured_die(self):
+        prepared = create_opening_die(unconfigured(), "回合骰", [1, 2, 3, 4, 5, 6])
+        self.assertTrue(prepared.ok, prepared.diagnostics)
+        form = self.show(FacilityCallForm(prepared.package))
+        self.assertEqual(form.method.currentData(), "T.ROLL")
+        self.assertEqual(form.method.currentText(), "掷骰")
+        self.assertEqual(form.form.labelForField(form.reroll_of).text(), "掷骰方式")
+        self.assertEqual(form.reroll_of.currentText(), "首次投掷")
+        self.assertIsNone(form.reroll_of.currentData())
+        self.assertEqual(form.form.labelForField(form.receiver).text(), "使用的骰子")
+        self.assertEqual(form.receiver.currentData(), "回合骰")
+
+        no_event = deepcopy(prepared.package)
+        no_event["document"]["events"] = []
+        editor = self.show(FacilityEditor(no_event))
+        self.assertFalse(editor.actions["calls"][0].isEnabled())
+        self.assertIn("事件与流程 → 事件", editor.empty["calls"].text())
 
     def test_qt_adoption_save_reopen_and_changed_upgrade_debit(self):
         project = unconfigured()

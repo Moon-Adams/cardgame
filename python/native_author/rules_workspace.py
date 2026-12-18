@@ -5,9 +5,13 @@ from PySide6.QtWidgets import (
     QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 from .card_ui import label
+from .turn_policy_rules import parameters
 
 
-def _block(title, hint, *actions):
+_SCORE_ORDER = ("targetScore", "target", "initialPoints", "cap", "springFactor", "counterSpringFactor", "deposit")
+
+
+def _block(title, hint, *actions, priority_action=None):
     frame = QFrame()
     frame.setObjectName("block")
     grid = QGridLayout(frame)
@@ -17,13 +21,65 @@ def _block(title, hint, *actions):
     grid.addWidget(label(title, "section"), 0, 0, 1, 2)
     if hint:
         grid.addWidget(label(hint, "muted"), 1, 0, 1, 2)
+    first_row = 2
+    if priority_action is not None:
+        grid.addWidget(priority_action, first_row, 0, 1, 2)
+        first_row += 1
     for index, button in enumerate(actions):
         span = 2 if len(actions) % 2 and index == len(actions) - 1 else 1
-        grid.addWidget(button, 2 + index // 2, index % 2, 1, span)
+        grid.addWidget(button, first_row + index // 2, index % 2, 1, span)
     grid.setColumnStretch(0, 1)
     grid.setColumnStretch(1, 1)
     grid.setRowStretch(grid.rowCount(), 1)
     return frame
+
+
+def _open_current_parameter(window, parameter_id):
+    from .turn_policy_dialog import show_turn_policy_editor
+
+    return show_turn_policy_editor(window, parameter_id=parameter_id)
+
+
+def show_current_parameter(button, entry):
+    button.setText(f"{entry['name']} {entry['value']}…")
+    button.setAccessibleName(f"修改{entry['name']}，当前 {entry['value']}")
+    button.setToolTip(f"在轮流行动中修改{entry['name']}")
+
+
+def current_score_parameter(project):
+    rows = parameters(project) if project else ()
+    by_id = {row["id"]: row for row in rows}
+    return next((by_id[key] for key in _SCORE_ORDER if key in by_id), None)
+
+
+def refresh_current_rules(window):
+    rows = parameters(window.applied) if window.applied else []
+    if rows == window.current_rule_values:
+        return
+    window.current_rule_values = rows
+    frame = window.current_rules
+    layout = frame.layout()
+    for button in window.current_rule_buttons.values():
+        layout.removeWidget(button)
+        button.hide()
+        button.deleteLater()
+    window.current_rule_buttons.clear()
+    for index, row in enumerate(rows):
+        key = row["id"]
+        button = QPushButton()
+        button.setAutoDefault(False)
+        button.clicked.connect(lambda checked=False, param=key: _open_current_parameter(window, param))
+        show_current_parameter(button, row)
+        window.current_rule_buttons[key] = button
+        layout.addWidget(button, 1 + index // 2, index % 2)
+    frame.setVisible(bool(rows))
+
+    score = current_score_parameter(window.applied)
+    shortcut = window.current_score_button
+    shortcut.setVisible(score is not None)
+    shortcut.setProperty("parameter_id", score["id"] if score else None)
+    if score:
+        show_current_parameter(shortcut, score)
 
 
 def arrange(w, layout, bar, splitter, player_row, debug):
@@ -101,6 +157,11 @@ def arrange(w, layout, bar, splitter, player_row, debug):
     start.addWidget(w.match_button)
     start.addStretch()
     design.addLayout(start)
+    w.current_rules = _block("本工程规则", "")
+    w.current_rules.hide()
+    w.current_rule_values = []
+    w.current_rule_buttons = {}
+    design.addWidget(w.current_rules)
     # Qt 控件只能放在一个布局里。快捷入口复用下方编辑操作，保留原分区。
     first_steps = _block("开始创建游戏", "先定人数，再安排游戏步骤，最后选择从哪一步开始。")
     shortcuts = QHBoxLayout()
@@ -200,28 +261,36 @@ def arrange(w, layout, bar, splitter, player_row, debug):
     w.argument_sources_button.clicked.connect(w.open_argument_sources)
     w.action_groups_button = QPushButton("组合与专属动作…")
     w.action_groups_button.clicked.connect(w.open_action_groups)
+    w.current_score_button = QPushButton()
+    w.current_score_button.setAutoDefault(False)
+    w.current_score_button.hide()
+    w.current_score_button.clicked.connect(
+        lambda: _open_current_parameter(w, w.current_score_button.property("parameter_id")))
     cards(design,
           _block("开局设置", "安排玩家、物料和初始状态", w.definition_button,
                  w.card_instances_button, w.instance_button, w.placement_button, w.table_setup_button,
                  w.match_options_button, w.secret_role_editor_button, w.observer_editor_button,
                  w.attachment_button, w.flow_start_button),
           _block("事件与流程", "设置行动顺序、提交时机和事件", w.flow_button,
-                 w.event_button, w.subscription_button, w.lifecycle_editor_button,
+                 w.event_button, w.turn_policy_editor_button, w.subscription_button, w.lifecycle_editor_button,
                  w.input_editor_button, w.response_editor_button, w.role_phases_button,
                  w.vote_result_editor_button, w.penalty_order_button, w.compare_bid_button,
                  w.result_order_editor_button),
           _block("条件与动作", "选取对象，设置触发条件和动作", w.query_button,
                  w.invocation_button, w.argument_sources_button, w.action_groups_button,
                  w.host_editor_button, w.marker_editor_button, w.pipeline_editor_button, w.penalty_editor_button),
-          _block("地图与资源", "安排移动路线和资源变化", w.movement_editor_button, w.branch_editor_button,
-                 w.branch_arrival_button, w.facility_editor_button, w.resource_editor_button, w.trade_accounts_button,
+          _block("地图与资源", "安排移动路线、落点、排名和资源变化", w.movement_editor_button, w.branch_editor_button,
+                 w.movement_turn_editor_button, w.landing_editor_button, w.finish_order_editor_button,
+                 w.branch_arrival_button,
+                 w.facility_editor_button, w.resource_editor_button, w.trade_accounts_button,
                  w.trade_ownership_button, w.trade_editor_button),
           _block("手牌与牌组", "设置抽取、出牌和牌组判定", w.wall_editor_button, w.penalty_draw_button,
                  w.pattern_editor_button, w.compare_rule_editor_button, w.compare_pass_button,
                  w.hand_source_button, w.hand_groups_button, w.hand_score_editor_button),
           _block("计分与展示", "计算得分，设置终局和桌面", w.round_score_editor_button, w.compare_award_button,
                  w.hand_formula_button, w.end_editor_button, w.role_ending_button, w.result_button,
-                 w.layout_button, w.metadata_button, w.compare_button, w.author_button))
+                 w.layout_button, w.metadata_button, w.compare_button, w.author_button,
+                 priority_action=w.current_score_button))
     design.addStretch()
 
     assets = page("物料快照", "导入物料包，查看工程中保存的卡牌、棋子和图片。")

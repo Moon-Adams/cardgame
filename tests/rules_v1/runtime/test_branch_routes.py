@@ -125,6 +125,31 @@ def _rank_project():
 
 
 class BranchRoutesTests(unittest.TestCase):
+    def test_two_fixed_routes_can_share_a_stop_and_have_different_finishes(self):
+        doc = project(dice=False)["document"]
+        setup = doc["initialSetup"]
+        setup["placements"][1]["region"] = "finish"
+        movement = setup["movementRules"]
+        movement["routes"][0]["stops"][1].pop("eventId")
+        movement.update(version="movement/2", walkAll=["roll", "other"])
+        doc["events"][0]["segments"]["resultInvocationIds"].append("other")
+        doc["invocations"].append(_call("other", "move", "T.MOVE", "material", "red", steps=2))
+        setup["branchRules"] = [
+            dict(id=key + "Way", invocationId=key, routeOptionsVersion=3, mode="fixed", pathId="main",
+                 finish=stops[-1], overshoot="bounce", limit=10, paths=[dict(id="main", locations=stops)])
+            for key, stops in (("roll", ["A", "X", "C"]), ("other", ["C", "X", "B"]))]
+        manager, session = open_match(doc)
+        self.assertTrue(manager.schedule_command(session.session_id, "roll", "run")["ok"])
+        board = session.runtime.state
+        self.assertEqual((board.placements["blue"].region_id, board.placements["red"].region_id),
+                         ("finish", "middle"))
+        self.assertEqual([(r["piece"], r["locationId"]) for r in board.movement_data["records"]
+                          if r["operation"] == "step"], [("blue", "X"), ("blue", "C"), ("red", "X"), ("red", "B")])
+        setup["branchRules"][0].pop("mode")
+        setup["branchRules"][0]["routeOptionsVersion"] = 2
+        with self.assertRaises(FieldError):
+            compile_branches(doc, [])
+
     def test_same_dice_selected_path_and_resume_exact_finish(self):
         roll_results = []
         for choice, region in (("left", "middle"), ("right", "alternate")):

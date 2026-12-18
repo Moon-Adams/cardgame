@@ -337,6 +337,9 @@ def _plan_all(runtime: Any, calls: Sequence[RegionMethodCall], context=None, seg
         if not can_commit_step(call, steps):
             raise BusinessFailure("BUSINESS-001", f"{call.invocation_id} 缺少本段已完成的转移结果")
         before_call = candidate
+        if call.method_id in ("T.ROLL", "T.RELOCATE", "T.MOVE"):
+            from . import movement_turn
+            call = movement_turn.before(runtime, candidate, call, context)
         if call.method_id == "Z.TRANSFER" and isinstance(call.params.get("members"), Mapping) and "$wallEnd" in call.params["members"]:
             from dataclasses import replace
             wall = candidate.regions.get(call.receiver_id)
@@ -373,12 +376,18 @@ def _plan_all(runtime: Any, calls: Sequence[RegionMethodCall], context=None, seg
             from .facility_dice import handles, plan_facility
             if handles(runtime, call):
                 candidate = plan_facility(runtime, candidate, call, context, rng)
+                if call.method_id == "T.ROLL":
+                    candidate = movement_turn.after(runtime, candidate, call, context)
                 steps.append((call, before_call, candidate))
                 continue
         if call.method_id in ("T.MOVE", "T.PLACE", "T.RELOCATE", "T.MAP_FIELD", "F.STEP"):
-            from .board_movement import plan_movement, resolve_move
+            from .board_movement import plan_movement, relocation_allowed, resolve_move
+            if call.method_id == "T.RELOCATE" and not relocation_allowed(runtime, candidate, call, steps):
+                continue
             call = resolve_move(runtime, candidate, call, context)
             candidate = plan_movement(runtime, candidate, call, context, segment)
+            if call.method_id in ("T.MOVE", "T.RELOCATE"):
+                candidate = movement_turn.after(runtime, candidate, call, context)
             steps.append((call, before_call, candidate))
             continue
         if call.method_id == "T.DESTROY":
@@ -641,6 +650,7 @@ def execute_region_segments(
     # 否则后面 `_method_facts(...)` 会 UnboundLocalError。
     payment_steps: list[tuple[Any, MatchState, MatchState]] = []
     result_steps: list[tuple[Any, MatchState, MatchState]] = []
+    guarded = False
 
     # ② 支付段
     payment_committed = False
@@ -731,6 +741,13 @@ def execute_region_segments(
                           if getattr(call, "method_id", "") != "M.END"]
             try:
                 result_candidate, result_steps, result_rng = _plan_all(runtime, plan_calls, record_context)
+                if getattr(result_candidate, "movement_data", {}).get("turn", {}).get("ended"):
+                    match_end_call = RegionMethodCall("M.END", result_candidate.match_id,
+                        invocation_id=f"{record_context.item_id}/movement/end", receiver_kind="match")
+                # Conditional relocations that did not run must not appear in committed method lists.
+                guarded = any(p.get("kind") == "move-guard/1" and
+                              any(call.invocation_id in p["guards"] for call in plan_calls)
+                              for p in getattr(getattr(runtime, "compiled", None), "readPlans", ()) or () if isinstance(p, dict))
                 from ..compiler.expanded_package import automatic_result_control
                 automatic = next((rule["kind"] for rule in special_results
                                   if automatic_result_control(rule)), None)
@@ -909,7 +926,7 @@ def execute_region_segments(
                     before_revision=paid_revision,
                     after_revision=runtime.revision,
                     calls=[{"methodId": call.method_id}
-                           for call in ([step[0] for step in result_steps] if result_batches else result_calls)],
+                           for call in ([step[0] for step in result_steps] if result_batches or guarded else result_calls)],
                     before_state=paid_state,
                     after_state=runtime.state, control=control_detail)
                 runtime.region_record_seq = seq_before_result + 1
@@ -940,7 +957,7 @@ def execute_region_segments(
             facts.append(cycle_fact)
         result_committed = True
         facts.append({"kind": "result_committed",
-                      "calls": len(result_steps) if result_batches else len(result_calls)})
+                      "calls": len(result_steps) if result_batches or guarded else len(result_calls)})
         # **R268-1**：结果段的卡牌动作事实。放进**提交成功之后**，
         # 所以结果段失败时（走上面的 `except`）这些事实根本不会被追加 —— 撤回天然成立。
         facts.extend(_method_facts(result_steps))

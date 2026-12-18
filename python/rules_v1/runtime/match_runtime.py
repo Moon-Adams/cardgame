@@ -392,7 +392,14 @@ class MatchRuntime:
         if (binding.get("instanceId") == self.flow_instance(flow_id)
                 and binding.get("invocationSpecId") not in (None, invocation.get("id"))):
             return False
-        return self.flow_states[flow_id] == entry_state
+        if self.flow_states[flow_id] != entry_state:
+            return False
+        from . import movement_turn
+        turn = movement_turn.rule(self, flow_id, entry_state)
+        if turn:
+            return (player_id == movement_turn.current(self.state, turn)
+                    and invocation.get("id") in movement_turn.choices(self.state, turn))
+        return True
 
     def _context(self) -> dict[str, Any]:
         """运行端产生的真实上下文；inputVersion/viewGeneration 共用同一来源。"""

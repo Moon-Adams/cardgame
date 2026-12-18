@@ -38,6 +38,10 @@ def _restore_state(data):
             row["space_ref"] = LocationRef(ObjectRef(**ref["mapRef"]), ref["locationId"])
         regions[key] = RegionState(**row)
     data["regions"] = regions
+    for step in data.get("movement_data", {}).get("active", {}).values():
+        progress = step.get("progress")
+        if progress and isinstance(progress.get("route"), list):
+            step["progress"] = {**progress, "route": tuple(progress["route"])}
     data["placements"] = {key: PlacementRecord(**value) for key, value in data["placements"].items()}
     data["players"] = tuple(data["players"])
     if data.get("player_count") is not None:

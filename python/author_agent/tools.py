@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from ..native_author.rules_invocation import edit_invocation
 from ..native_author.game_export import project_digest
 from .context import read_context, methods
-from . import creation
+from . import creation, turn_parameters
 from .cycle_play import play_rounds
 from .validation import validate_candidate, compile_candidate, playtest, play_choices
 
@@ -21,6 +21,15 @@ SETUP = params({"regions": {"type": "array", "items": params({
     "members": {"type": "array", "items": STRING}}, "id", "members", "ordered")}})
 SPECS = {
     **creation.SPECS,
+    "list_turn_parameters": ("列出工程已启用的轮流行动数值、中文名称和参数 ID。", params({})),
+    "edit_turn_parameter": ("用 list_turn_parameters 列出的参数 ID 修改一项数值。修改后请编译并预览。",
+                            params({"parameter_id": STRING, "value": {"type": "integer"}},
+                                   "parameter_id", "value")),
+    "edit_finish_order": ("设置地图已有排名中是否自动排定最后一组，保留棋子与终点。",
+                          params({"map_id": STRING, "rank_last": {"type": "boolean"}}, "map_id", "rank_last")),
+    "edit_landing": ("替换已有碰撞规则的普通格清单，保留分组。未选的地点免撞。",
+                     params({"map_id": STRING, "locations": {"type": "array", "minItems": 1,
+                             "uniqueItems": True, "items": STRING}}, "map_id", "locations")),
     "play_rounds": ("用当前候选实际开局并按轮发牌、选牌与结算。可填预期胜分检查是否达标。",
         params({"flow_id":STRING, "max_rounds":{"type":"integer","minimum":1,"maximum":128},
                 "target_score":{"type":"integer","minimum":1}}, "flow_id")),
@@ -70,6 +79,24 @@ def update(project, invocation_id, bindings):
         raise ValueError("调用与事件或流程归属不一致")
     return edit_invocation(project, invocation_id, op["receiverBinding"]["instanceId"],
                            "Z.FACE", bindings, operation="update")
+
+
+def _edit_map(project, tool, args):
+    from ..native_author import movement_rules as move
+    if tool == "edit_finish_order":
+        key, collection, patch = "finishOrders", "finish", {"rankLast": args["rank_last"]}
+    else:
+        key, collection, patch = "landingRules", "landing", {"locations": list(args["locations"])}
+    targets = [r for r in (project["document"].get("initialSetup") or {}).get(key, [])
+               if r["mapId"] == args["map_id"]]
+    if len(targets) != 1:
+        raise creation.EditError("$.args.map_id", "请选择已有对应设置的地图")
+    edit = move.MoveRuleEdit(collection, args["map_id"], {**targets[0], **patch})
+    result = move.apply_movement_rules(project, edit)
+    if not result.ok:
+        problem = result.diagnostics[0]
+        raise creation.EditError(problem.path, problem.message.removeprefix(problem.path + " · "))
+    return result.package
 
 
 def call_tool(session, request):
@@ -122,6 +149,12 @@ def call_tool(session, request):
                         if m["methodId"] != "M.END" or s.candidate["document"]["schemaVersion"] in ("0.2.11", "0.2.12")]
             else:
                 data = methods()
+        elif name == "list_turn_parameters":
+            data = {"parameters": turn_parameters.parameters(s.candidate)}
+        elif name == "edit_turn_parameter":
+            s.replace(turn_parameters.edit(s.candidate, **args))
+        elif name in ("edit_finish_order", "edit_landing"):
+            s.replace(_edit_map(s.candidate, name, args))
         elif name in creation.SPECS:
             s.replace(creation.edit(s.candidate, name, args))
             if name == "new_project":

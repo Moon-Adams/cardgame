@@ -60,6 +60,16 @@ class QtObserverTests(unittest.TestCase):
         self.assertGreaterEqual(index, 0, value)
         combo.setCurrentIndex(index)
 
+    def test_final_field_picked_twice_is_one_rule(self):
+        form = self.show(ObserverRuleForm(sample_doc(vote=True), [], "result", {}))
+        self.select(form.identifier, "final")
+        self.select(form.result_metric_picker, "total:p1")
+        form.add_result_metric()
+        form.add_result_metric()
+        form.accept()
+        self.assertEqual(form.row["id"], "final")
+        self.assertEqual(list(form.row["fields"]), ["total:p1"])
+
     def tree_text(self, tree):
         def subtree(item):
             text = [item.text(0), item.text(1)]

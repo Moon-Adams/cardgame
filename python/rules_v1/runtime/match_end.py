@@ -21,6 +21,7 @@ def begin(runtime, call, context):
     host = runtime.host
     if not rule:
         runtime.host = host_end.finish_match(host, steps=(f"invocation:{call.invocation_id}",)).host
+        runtime.state = replace(runtime.state, lifecycle="ended")
         return
     if not context or rule["sourceEventId"] != context.event_id:
         _fail("请通过指定的结束事件启动终结工作")

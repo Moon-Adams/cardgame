@@ -17,6 +17,7 @@ from .rules_document import validate_rules_project
 PATH = "/initialSetup/branchRules"
 OVERSHOOTS = {"stay": "留在原地", "bounce": "到终点后原路折返"}
 MAX_STEPS = 10000
+FIXED_ROUTE_OPTIONS_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -65,7 +66,9 @@ def finish_fields(project):
 def with_arrival(rule, field, delta):
     """Keep existing +1 rules in their original shape and encode independent settings."""
     value = {key: item for key, item in rule.items() if key not in ("finishField", "finishDelta")}
-    if field is None or delta != 1 or "routeOptionsVersion" in value:
+    if value.get("mode") == "fixed":
+        value["routeOptionsVersion"] = FIXED_ROUTE_OPTIONS_VERSION
+    elif field is None or delta != 1 or "routeOptionsVersion" in value:
         value["routeOptionsVersion"] = ROUTE_OPTIONS_VERSION
     if field is not None:
         value["finishField"] = field

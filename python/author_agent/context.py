@@ -7,8 +7,8 @@ def read_context(project):
     doc = project["document"]
     if (project["format"] != "cardgame-rules-project" or project["formatVersion"] != "1.0.0"
             or (doc["schemaVersion"], doc["semanticVersion"]) not in {
-                ("0.2.9", "0.2.9"), ("0.2.11", "0.2.10"), ("0.2.11", "0.2.11")}):
-        raise ValueError("仅支持规则工程 1.0.0，规则/语义 0.2.9/0.2.9 或 0.2.11/0.2.10、0.2.11/0.2.11")
+                ("0.2.9", "0.2.9"), ("0.2.11", "0.2.10"), ("0.2.11", "0.2.11"), ("0.2.12", "0.2.12")}):
+        raise ValueError("仅支持规则工程 1.0.0，规则/语义 0.2.9/0.2.9、0.2.11/0.2.10、0.2.11/0.2.11 或 0.2.12/0.2.12")
     setup = doc.get("initialSetup") or {}
     definitions = [(o, None) for o in doc.get("definitions", [])]
     for slot in project.get("materialImports", []):
@@ -31,6 +31,7 @@ def read_context(project):
     return deepcopy(dict(format=project["format"], formatVersion=project["formatVersion"],
                          schemaVersion=doc["schemaVersion"], semanticVersion=doc["semanticVersion"],
                          packageId=doc["packageId"], objects=objects, placements=setup.get("placements", []),
+                         **{key: setup[key] for key in ("landingRules", "finishOrders") if key in setup},
                          flows=doc.get("flows", []), events=doc.get("events", []),
                          invocations=doc.get("invocations", []), queries=doc.get("queries", [])))
 

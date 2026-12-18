@@ -20,6 +20,7 @@ _KINDS = {"integer": "整数", "piece": "选择棋子", "permutation": "排列�
           "allocation": "向候选分配数量", "pattern": "选牌并指定牌型解释"}
 _EXITS = {"onMissing": "参与者缺失时", "onEmpty": "没有合法候选时", "onTimeout": "截止时"}
 _ITEM_ID = Qt.ItemDataRole.UserRole
+_PROMPT_LIMIT = 80
 
 
 def _row_items(items):
@@ -77,6 +78,14 @@ class InputRuleForm(QDialog):
         self.kind = _choices(_KINDS)
         self.kind.setCurrentIndex(self.kind.findData(spec.get("kind", "integer")))
         self.field = QLineEdit(spec.get("field", ""))
+        prompts = spec.get("prompt")
+        prompts = {key: text for key, text in prompts.items() if isinstance(text, str)} if isinstance(prompts, dict) else {}
+        self.prompt_action = QLineEdit(prompts.get("action", ""))
+        self.prompt_action.setPlaceholderText("选填，例如 选择出价")
+        self.prompt_action.setToolTip("自定玩家看到的动作名称，最多 80 个字符。")
+        self.prompt_field = QLineEdit(prompts.get("field", ""))
+        self.prompt_field.setPlaceholderText("选填，例如 灯油数量")
+        self.prompt_field.setToolTip("向玩家说明本轮要选或填什么，最多 80 个字符。")
         self.region = _picker(_objects(doc, "region"), spec.get("regionId"))
         self.total = QLineEdit(str(spec.get("total", 0)))
         dictionaries = [(f"{p['id']} · 版本 {p['version']}", {"id": p["id"], "version": p["version"]})
@@ -96,6 +105,7 @@ class InputRuleForm(QDialog):
         for name, widget in (
             ("流程", self.flow), ("实状态", self.state), ("输入轮编号", self.identifier), ("参与玩家", self.players),
             ("收集完成条件", self.mode), ("所需份数", self.required), ("提交类型", self.kind),
+            ("玩家看到的动作", self.prompt_action), ("选项说明", self.prompt_field),
             ("锁定后使用的字段", self.field), ("候选区域", self.region), ("分配总量", self.total),
             ("牌型字典", self.dictionary), ("比较用桌面区域", self.table_region),
             ("未提交者的默认内容", self.default_type),
@@ -144,13 +154,37 @@ class InputRuleForm(QDialog):
         timers = list(deadline_timers(self.project["document"], self.identifier.text().strip()))
         self.deadline.setText("、".join(timers) if timers else "未绑定。可在「计时与寄存」中让计时器服务此输入轮。")
 
+    def _player_prompt(self):
+        prompt = {}
+        for key, widget, label in (("action", self.prompt_action, "玩家看到的动作"),
+                                   ("field", self.prompt_field, "选项说明")):
+            value = widget.text().strip()
+            if len(value) > _PROMPT_LIMIT:
+                widget.setFocus()
+                raise ValueError(f"「{label}」最多 {_PROMPT_LIMIT} 个字符。")
+            if value:
+                prompt[key] = value
+        return prompt
+
     def accept(self):
         kind = self.kind.currentData()
         mode = self.mode.currentData()
         identifier = self.identifier.text().strip()
-        spec = {"version": KIND, "kind": kind, "field": self.field.text().strip(),
-                "allowReplace": self.replace.isChecked(), "allowWithdraw": self.withdraw.isChecked()}
+        original = self.original or {}
+        spec = dict(original.get("collection", {}))
+        if kind != spec.get("kind"):
+            for key in ("regionId", "total", "dictionary", "tableRegionId"):
+                spec.pop(key, None)
+        if mode != original.get("mode"):
+            spec.pop("required", None)
+        spec.update(version=KIND, kind=kind, field=self.field.text().strip(),
+                    allowReplace=self.replace.isChecked(), allowWithdraw=self.withdraw.isChecked())
         try:
+            prompt = self._player_prompt()
+            if prompt:
+                spec["prompt"] = prompt
+            else:
+                spec.pop("prompt", None)
             if kind != "integer":
                 spec["regionId"] = self.region.currentData()
             if kind == "allocation":
@@ -162,17 +196,25 @@ class InputRuleForm(QDialog):
                     if table == spec["regionId"]:
                         raise ValueError("比较用桌面区域须与候选区域不同。")
                     spec["tableRegionId"] = table
+                else:
+                    spec.pop("tableRegionId", None)
             if mode == "fixed-count":
                 spec["required"] = _number(self.required.text(), "所需份数")
             if self.default_type.currentData() == "integer":
                 spec["default"] = _number(self.default_value.text(), "默认值")
             elif self.default_type.currentData() == "empty":
                 spec["default"] = None
+            else:
+                spec.pop("default", None)
         except ValueError as error:
             self.status.setText(str(error))
             return
-        spec.update({key: combo.currentData() for key, combo in self.exits.items()
-                     if combo.currentData() is not None})
+        for key, combo in self.exits.items():
+            value = combo.currentData()
+            if value is None:
+                spec.pop(key, None)
+            else:
+                spec[key] = value
         rows = _row_items(self.players)
         chosen = [item.data(_ITEM_ID) for item in rows if item.checkState() == Qt.CheckState.Checked]
         if self.original:

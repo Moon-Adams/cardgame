@@ -21,6 +21,12 @@ def compile_collections(doc):
             if item.get("id") in found:
                 raise FieldError(path, "多人输入轮编号需唯一")
             found.add(item.get("id"))
+            if "prompt" in spec:
+                prompt = spec["prompt"]
+                if (not isinstance(prompt, dict) or not prompt or set(prompt) - {"action", "field"}
+                        or any(not isinstance(text, str) or not text.strip() or len(text) > 80
+                               for text in prompt.values())):
+                    raise FieldError(path + "/prompt", "请为玩家填写 1 到 80 字的动作或选项说明")
             kind = spec.get("kind")
             if kind not in ("allocation", "permutation", "pattern", "integer", "piece"):
                 raise FieldError(path, "请选择提交内容类型")

@@ -5,7 +5,7 @@ import json
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPlainTextEdit, QPushButton, QTabWidget, QVBoxLayout, QWidget,
 )
 
@@ -16,20 +16,25 @@ from .card_ui import style_dialog
 from .first_use_board import (
     BoardSetupDialog, RouteRegionDialog, board_region_name, extendable_boards, prepare_regions,
 )
+from .finish_order_dialog import FinishOrderDialog
 from .host_fields_dialog import _buttons, _choices, _notice, _number, _options, _scroll_form
 from .host_lifecycle_dialog import _live_session, _read_id, _read_json
 from .host_rules import supported, write_placements
+from .landing_dialog import LandingRuleDialog
 from .movement_rules import (
     FACINGS, METHODS, QUERIES, MovementCall, MoveRuleEdit, apply_movement_rules, calls,
-    location_ids, piece_ids, routes, stage_movement_edit,
+    finish_order_routes, finish_orders, guard_rolls, landing_routes, landing_rules, location_ids, move_guard,
+    movement_turn, piece_ids, routes, stage_movement_edit, walk_all_calls,
 )
+from .movement_turn_dialog import MovementTurnDialog
 from .rules_locations import map_instance_ids
 from .rules_spatial import region_ids
 
 
 _SEGMENTS = {"payment": "支付段", "result": "结果段"}
 _DIRECTIONS = {"next": "向后续地点", "prev": "向前一地点"}
-_TABS = {"routes": "地图路线", "calls": "事件动作"}
+_TABS = {"routes": "地图路线", "calls": "事件动作", "landing": "落点处理", "finish": "终点与排名", "turn": "轮流掷骰选棋"}
+_TASK_HELP = "落地送回异组棋子用「落点碰撞」，按抵达先后登记名次用「终点与排名」。"
 _ROLE = Qt.ItemDataRole.UserRole
 
 
@@ -64,7 +69,8 @@ class MovementRouteForm(QDialog):
         self.setWindowTitle(title)
         self.resize(510, 520)
         layout = QVBoxLayout(self)
-        style_dialog(self, title, "按地图已有顺序为每个地点指定用途区域，可在到达时触发事件。")
+        style_dialog(self, title, "为每个地点指定区域，可设置每次到达时触发的事件。"
+                                  "若只想在最终落点送回棋子，请用上一级的「落点处理」。")
         self.form = _scroll_form(layout)
         data = original or {}
         map_id = data.get("mapId")
@@ -255,11 +261,16 @@ class MovementCallForm(QDialog):
         self.piece = _choices({})
         _select(self.piece, piece_ids(project), params.get("stepKey"))
         self.steps = QLineEdit(str(params.get("steps", 1)))
+        self.walk_all = QCheckBox("一次走完")
+        self.walk_all.setChecked(data.get("id") in walk_all_calls(project))
+        self.walk_hint = QLabel()
+        self.walk_hint.setWordWrap(True)
+        self.task_help = _notice()
+        self.task_help.setText(_TASK_HELP)
         self.input_source = _choices({})
         self.input_kinds = {}
         self.input_source.addItem("使用指定棋子和步数", {})
         self.roll_source = _choices({})
-        self.roll_source.addItem("用填写或提交的步数", "")
         sources = (doc.get("initialSetup") or {}).get("movementRules", {}).get("bindings", ())
         saved = next((s for s in sources if s["invocationId"] == data.get("id")), {})
         for flow in doc.get("flows", ()):
@@ -274,13 +285,23 @@ class MovementCallForm(QDialog):
                     self.input_source.addItem(f"{label}取自 {item['id']} · {player}", source)
                     if saved.get("inputId") == item["id"] and saved.get("player") == player:
                         self.input_source.setCurrentIndex(self.input_source.count() - 1)
-        for roll in doc.get("invocations", ()):
-            if roll["methodBinding"]["methodId"] == "T.ROLL":
-                self.roll_source.addItem("取投掷总点数 · " + roll["id"], roll["id"])
-                if saved.get("rollId") == roll["id"]:
-                    self.roll_source.setCurrentIndex(self.roll_source.count() - 1)
+        regions = region_ids(project)
         self.region = _choices({})
-        _select(self.region, region_ids(project), (params.get("target") or {}).get("region"))
+        _select(self.region, regions, (params.get("target") or {}).get("region"))
+        guard = move_guard(project, data.get("id")) or {}
+        self.guard_enabled = QCheckBox("满足条件才移送")
+        self.guard_enabled.setChecked(bool(guard))
+        self.guard_roll = _choices({})
+        self.guard_roll.setAccessibleName("本事件的前序投掷")
+        self.guard_total = QLineEdit(str(guard.get("total", "")))
+        self.guard_total.setAccessibleName("骰子合计等于")
+        self.guard_total.setPlaceholderText("例如 6")
+        self.guard_region = _choices({})
+        self.guard_region.setAccessibleName("棋子当前所在区域")
+        _select(self.guard_region, regions, guard.get("fromRegion"), empty="选择棋子所在区域")
+        self.guard_hint = QLabel()
+        self.guard_hint.setTextFormat(Qt.TextFormat.PlainText)
+        self.guard_hint.setWordWrap(True)
         self.facing = _choices(FACINGS)
         if params.get("facing") in FACINGS:
             self.facing.setCurrentIndex(self.facing.findData(params["facing"]))
@@ -299,23 +320,74 @@ class MovementCallForm(QDialog):
             ("值（JSON）", self.value),
         ):
             self.form.addRow(label, widget)
+        step_row, _ = self.form.getWidgetPosition(self.steps)
+        self.form.insertRow(step_row + 1, self.walk_all)
+        self.form.insertRow(step_row + 2, self.walk_hint)
+        self.form.insertRow(step_row + 3, self.task_help)
+        target_row, _ = self.form.getWidgetPosition(self.region)
+        self.form.insertRow(target_row + 1, self.guard_enabled)
+        self.form.insertRow(target_row + 2, "本事件的前序投掷", self.guard_roll)
+        self.form.insertRow(target_row + 3, "骰子合计等于", self.guard_total)
+        self.form.insertRow(target_row + 4, "棋子当前所在区域", self.guard_region)
+        self.form.insertRow(target_row + 5, self.guard_hint)
         self.status = _notice()
         layout.addWidget(self.status)
         self.confirm = _buttons(layout, self, "暂存动作")
+        self.walk_all.toggled.connect(self._update_fields)
         self.input_source.currentIndexChanged.connect(self._update_fields)
         self.roll_source.currentIndexChanged.connect(self._update_fields)
         self.method.currentIndexChanged.connect(self._load_receiver)
         self.event.currentIndexChanged.connect(self._load_flow)
+        self.event.currentIndexChanged.connect(self._load_guard_rolls)
+        self.segment.currentIndexChanged.connect(self._update_fields)
+        self.guard_enabled.toggled.connect(self._update_fields)
+        self.guard_roll.currentIndexChanged.connect(self._update_fields)
+        self.guard_total.textChanged.connect(self._update_fields)
+        self.guard_region.currentIndexChanged.connect(self._update_fields)
+        self.region.currentIndexChanged.connect(self._update_fields)
         self.receiver.currentIndexChanged.connect(self._load_locations)
+        self.receiver.currentIndexChanged.connect(self._update_fields)
         self.space_map.currentIndexChanged.connect(self._load_locations)
-        self._load_flow()
+        self._guard_options = []
+        self._load_flow(saved_roll=saved.get("rollId"))
+        self._load_guard_rolls(preferred=guard.get("rollId"))
         self._load_receiver((data.get("receiverBinding") or {}).get("instanceId"),
                             params.get("locationId") or space.get("locationId"))
 
-    def _load_flow(self):
-        event = next((row for row in self.project["document"].get("events", ())
-                      if row["id"] == self.event.currentData()), {})
-        self.flow.setText(event.get("flowId") or "请先选择事件")
+    def _load_flow(self, _index=None, *, saved_roll=None):
+        document = self.project["document"]
+        event = next((row for row in document.get("events", ()) if row["id"] == self.event.currentData()), {})
+        flow = event.get("flowId")
+        self.flow.setText(flow or "请先选择事件")
+        sources = [("用填写或提交的步数", "")]
+        for roll in document.get("invocations", ()):
+            if flow and roll.get("flowId") == flow and roll["methodBinding"]["methodId"] == "T.ROLL":
+                sources.append((f"取投掷总点数 · {roll['id']}", roll["id"]))
+        if saved_roll and not any(key == saved_roll for _, key in sources):
+            sources.append((f"原投掷来源不可用 · {saved_roll}", saved_roll))
+        previous = saved_roll or self.roll_source.currentData() or ""
+        _options(self.roll_source, sources, previous)
+        self.roll_source.setToolTip(
+            "若要按骰点走棋，先在「设施与骰子」为此流程添加投掷，再选择它的总点数。")
+        self._update_fields()
+
+    def _load_guard_rolls(self, _index=None, *, preferred=None):
+        self._guard_options = guard_rolls(self.project, self.event.currentData(), self.identifier.text().strip())
+        current = preferred or self.guard_roll.currentData()
+        _select(self.guard_roll, self._guard_options, current, empty="选择前序投掷")
+        self._update_fields()
+
+    def _guard_explanation(self, in_result):
+        if not in_result:
+            return "需要条件移送时，请把动作放到结果段。"
+        if not self._guard_options:
+            return "请到「设施与骰子 → 事件动作」为本事件的结果段添加投掷，并把移送排在它后面。"
+        roll, total = self.guard_roll.currentData(), self.guard_total.text().strip()
+        source, target = self.guard_region.currentData(), self.region.currentData()
+        if roll in self._guard_options and total and source and target and self.receiver.currentData():
+            return (f"只有「{roll}」掷出的总点数等于 {total}，且「{self.receiver.currentData()}」"
+                    f"还在「{source}」，才会移到「{target}」。")
+        return "先选前序投掷，再填点数并选择棋子原来所在的区域。两项条件都满足才移送。"
 
     def _load_receiver(self, current=None, location=None):
         if isinstance(current, int):
@@ -350,10 +422,28 @@ class MovementCallForm(QDialog):
         return self.input_kinds.get((self.input_source.currentData() or {}).get("inputId"))
 
     def _update_fields(self):
-        self.form.labelForField(self.receiver).setText(
-            "路线参考棋子" if self.method.currentData() == "T.MOVE" and self._input_kind() == "piece" else "接收对象")
         method = self.method.currentData()
+        receiver_name = "接收对象"
+        if method == "T.MOVE":
+            receiver_name = "路线参考棋子" if self._input_kind() == "piece" else "哪枚棋子移动"
+        elif method == "T.RELOCATE":
+            receiver_name = "移送哪枚棋子"
+        self.form.labelForField(self.receiver).setText(receiver_name)
+        relocating = method == "T.RELOCATE"
+        in_result = self.segment.currentData() == "result"
+        guarded = relocating and self.guard_enabled.isChecked()
+        self.guard_enabled.setEnabled(in_result or guarded)
+        self.guard_hint.setText(self._guard_explanation(in_result) if relocating else "")
+        moving = method == "T.MOVE"
+        self.walk_hint.setText(
+            "仅用于没有到达事件的路线。每一步都会检查，全部通过才提交。"
+            if self.walk_all.isChecked() else
+            "默认先走一步。还有余步时，须在同一个流程状态续步，再切换状态。")
         for widget, visible in (
+            (self.walk_all, moving), (self.walk_hint, moving), (self.task_help, moving),
+            (self.guard_enabled, relocating), (self.guard_hint, guarded or relocating and not in_result),
+            (self.guard_roll, guarded and in_result), (self.guard_total, guarded and in_result),
+            (self.guard_region, guarded and in_result),
             (self.receiver, method != "F.STEP"), (self.flow, method == "F.STEP"),
             (self.piece, method == "F.STEP"), (self.input_source, method == "T.MOVE"),
             (self.roll_source, method == "T.MOVE" and self._input_kind() != "integer"),
@@ -410,8 +500,29 @@ class MovementCallForm(QDialog):
         binding = dict(self.input_source.currentData() or {})
         if self.roll_source.currentData() and self._input_kind() != "integer":
             binding["rollId"] = self.roll_source.currentData()
-        return MoveRuleEdit("calls", identifier, MovementCall(event, self.segment.currentData(), method, receiver, params, binding),
-                            create=self.original is None)
+        walk_all = method == "T.MOVE" and self.walk_all.isChecked()
+        guard = self._read_guard() if method == "T.RELOCATE" and self.guard_enabled.isChecked() else None
+        call = MovementCall(event, self.segment.currentData(), method, receiver, params, binding, walk_all, guard)
+        return MoveRuleEdit("calls", identifier, call, create=self.original is None)
+
+    def _read_guard(self):
+        if self.segment.currentData() != "result":
+            self.segment.setFocus()
+            raise ValueError("条件移送须放在结果段。")
+        roll = self.guard_roll.currentData()
+        if roll not in self._guard_options:
+            self.guard_roll.setFocus()
+            raise ValueError("请选择本事件结果段中、先于移送执行的投掷。")
+        try:
+            total = _number(self.guard_total.text(), "骰子合计点数")
+        except ValueError:
+            self.guard_total.setFocus()
+            raise
+        source = self.guard_region.currentData()
+        if not source:
+            self.guard_region.setFocus()
+            raise ValueError("请选择棋子当前所在的区域。")
+        return {"rollId": roll, "total": total, "fromRegion": source}
 
     def accept(self):
         try:
@@ -425,7 +536,7 @@ class MovementCallForm(QDialog):
 
 
 class MovementDialog(QDialog):
-    def __init__(self, project, parent=None):
+    def __init__(self, project, parent=None, *, section=None):
         super().__init__(parent)
         self.project = self.prepared = project
         self.draft = deepcopy(project)
@@ -435,8 +546,8 @@ class MovementDialog(QDialog):
         self.setWindowTitle("地图与棋子移动")
         self.resize(600, 480)
         layout = QVBoxLayout(self)
-        style_dialog(self, "地图与棋子移动", "配置路线与事件操作。应用后可在工程中撤销或重做。")
-        tabs = QTabWidget()
+        style_dialog(self, "地图与棋子移动", "配置路线、事件动作、落点碰撞及抵达排名。")
+        tabs = self.tabs = QTabWidget()
         layout.addWidget(tabs, 1)
         self.lists, self.actions, self.empty = {}, {}, {}
         for collection, title in _TABS.items():
@@ -471,6 +582,8 @@ class MovementDialog(QDialog):
             entries.currentItemChanged.connect(lambda *_args, key=collection: self._update_actions(key))
             entries.itemDoubleClicked.connect(lambda _item, key=collection: self.open_form(key, existing=True))
             tabs.addTab(page, title)
+        if section in _TABS:
+            tabs.setCurrentIndex(tuple(_TABS).index(section))
         self.status = _notice()
         layout.addWidget(self.status)
         self.confirm = _buttons(layout, self, "应用到工程")
@@ -483,9 +596,25 @@ class MovementDialog(QDialog):
         return item.data(_ROLE) if item else None
 
     def _rows(self, collection):
-        return routes(self.draft) if collection == "routes" else calls(self.draft)
+        if collection == "routes":
+            return routes(self.draft)
+        if collection == "landing":
+            return landing_rules(self.draft)
+        if collection == "finish":
+            return finish_orders(self.draft)
+        if collection == "turn":
+            rule = movement_turn(self.draft)
+            return [rule] if rule else []
+        return calls(self.draft)
 
     def _title(self, collection, row):
+        if collection == "turn":
+            return f"{row['mapId']} · {row['stateId']} · {len(row['players'])} 席依次行动"
+        if collection == "finish":
+            last = " · 自动登记末名" if row["rankLast"] else ""
+            return f"{row['mapId']} · {len(row['groups'])} 个排名组{last}"
+        if collection == "landing":
+            return f"{row['mapId']} · {len(row['locations'])} 个普通格 · {len(row['groups'])} 组棋子"
         if collection == "routes":
             shape = "环形" if row["ring"] else "直线"
             pieces = "、".join(row.get("pieces", ())) or "不限棋子"
@@ -493,7 +622,10 @@ class MovementDialog(QDialog):
         placements = list(write_placements(self.draft["document"], row["id"]))
         segment = _SEGMENTS[placements[0][1]] if len(placements) == 1 else "待检查事件段"
         method = METHODS[row["methodBinding"]["methodId"]]
-        return f"{row.get('eventId', '未绑定')} · {segment} · {method}（{row['id']}）"
+        mode = " · 一次走完" if row["id"] in walk_all_calls(self.draft) else ""
+        if guard := move_guard(self.draft, row["id"]):
+            mode = f" · {guard['rollId']} = {guard['total']} 且在 {guard['fromRegion']}"
+        return f"{row.get('eventId', '未绑定')} · {segment} · {method}（{row['id']}）{mode}"
 
     def _update_actions(self, collection):
         add, edit, remove = self.actions[collection]
@@ -503,6 +635,13 @@ class MovementDialog(QDialog):
             has_target = bool(set(map_instance_ids(self.draft)) - {row["mapId"] for row in routes(self.draft)})
             self.new_board_button.setEnabled(ready)
             self.append_board_button.setEnabled(ready and bool(extendable_boards(self.draft)))
+        elif collection == "turn":
+            has_target = bool(routes(self.draft)) and movement_turn(self.draft) is None
+            add.setToolTip("" if has_target else "请先配置地图路线，或编辑已有轮流掷骰规则。")
+        elif collection in ("landing", "finish"):
+            available = landing_routes if collection == "landing" else finish_order_routes
+            has_target = bool(available(self.draft))
+            add.setToolTip("" if has_target else "请先为地图配置路线，或编辑这张地图已有的规则。")
         else:
             has_target = any(isinstance(event.get("segments"), dict) for event in doc.get("events", ()))
         add.setEnabled(ready and has_target)
@@ -511,7 +650,7 @@ class MovementDialog(QDialog):
 
     def refresh(self, selected_edit=None):
         for collection, items in self.lists.items():
-            key = "mapId" if collection == "routes" else "id"
+            key = "mapId" if collection != "calls" else "id"
             selected = selected_edit.identifier if selected_edit and selected_edit.collection == collection else self._selected(collection)
             items.clear()
             for row in self._rows(collection):
@@ -531,8 +670,24 @@ class MovementDialog(QDialog):
                 notice.setText("已有开局棋盘，可点「新增」配置怎么走。若缺棋子，可先应用并登记棋子。"
                                if add_enabled else
                                "棋盘是开局时在桌上使用的地图。可在这里创建，也可在「棋子与其他物料」登记已有地图。")
+            elif collection == "turn":
+                notice.setVisible(True)
+                notice.setText("先在同一开放步骤配置掷骰与各棋子的入场、沿路径移动动作。匹配时按棋子归属分到各席。"
+                               if add_enabled or items.count() else
+                               "请先在「地图路线」配置地图上的地点与棋子。")
+            elif collection in ("landing", "finish"):
+                notice.setVisible(True)
+                if add_enabled or items.count():
+                    hint = ("只检查最后停下的普通格。安全格上不会送回棋子。"
+                            if collection == "landing" else "各组全员精确抵达本组终点后，可依次登记名次。")
+                else:
+                    hint = "请先到「地图路线」配置地点和棋子。"
+                notice.setText(hint)
             else:
-                notice.setText("还没有移动事件动作。" if add_enabled else "请先创建带支付段或结果段的事件。")
+                reason = "请先到「事件与流程 → 事件」新建事件，再回这里添加移动动作。"
+                notice.setVisible(True)
+                notice.setText(_TASK_HELP if items.count() else ("还没有移动事件动作。" if add_enabled else reason))
+                self.actions[collection][0].setToolTip("" if add_enabled else reason)
         self.confirm.setEnabled(bool(self.edits) or self.prepared != self.project)
 
     def _prepare_board(self, *, append):
@@ -561,10 +716,16 @@ class MovementDialog(QDialog):
         if not self.actions[collection][int(existing)].isEnabled():
             return
         identifier = self._selected(collection) if existing else None
-        key = "mapId" if collection == "routes" else "id"
+        key = "mapId" if collection != "calls" else "id"
         row = next((item for item in self._rows(collection) if item[key] == identifier), None)
-        form = (MovementRouteForm(self.draft, row, self, preferred_board=self.preferred_board)
-                if collection == "routes" else MovementCallForm(self.draft, row, self))
+        if collection == "routes":
+            form = MovementRouteForm(self.draft, row, self, preferred_board=self.preferred_board)
+        elif collection in ("landing", "finish", "turn"):
+            dialog_type = {"landing": LandingRuleDialog, "finish": FinishOrderDialog,
+                           "turn": MovementTurnDialog}[collection]
+            form = dialog_type(self.draft, row, self, preferred_map=self._selected("routes"))
+        else:
+            form = MovementCallForm(self.draft, row, self)
         try:
             if form.exec() == QDialog.DialogCode.Accepted:
                 additions = form.selected_generated_regions if collection == "routes" else {}
@@ -816,12 +977,12 @@ class MovementInspector(QDialog):
         self.window._after_debug_command()
 
 
-def show_movement_editor(window) -> bool:
+def show_movement_editor(window, section=None) -> bool:
     original = window.applied
     if original is None:
         window._set_status("请先新建或打开规则工程。", error=True)
         return False
-    dialog = MovementDialog(original, window)
+    dialog = MovementDialog(original, window, section=section)
     try:
         if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.changed or original is not window.applied:
             return False

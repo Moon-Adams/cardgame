@@ -284,7 +284,11 @@ def _entry(document: dict, prefix: str) -> tuple[str, str, tuple[str, ...]]:
                 or event_counts[event_id] != 1:
             raise PlayerPackageError("INVALID_ENTRY", f"{prefix}/events/{index}/id", "入口绑定须指向唯一事件")
         entry_events.append(event_id)
-    if not entry_events:
+    policy = setup.get("turnPolicy")
+    has_turn = (document["schemaVersion"] == "0.2.12" and isinstance(policy, dict)
+                and policy.get("version") == "turn-policy/1"
+                and policy.get("flowId") == flow_id and policy.get("stateId") == state)
+    if not entry_events and not has_turn:
         raise PlayerPackageError("INVALID_ENTRY", path + "/entryState", "入口实状态没有绑定同流程事件")
     return flow_id, state, tuple(entry_events)
 

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cardgame · 本机玩家</title>
+  <link rel="stylesheet" href="./player.css">
+  <script type="module" src="./player.mjs"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-name"><span class="card-mark" aria-hidden="true"></span>Cardgame</div>
+    <span class="site-mode">本机玩家</span>
+  </header>
+
+  <main class="main">
+    <section id="import-panel" class="panel" aria-labelledby="import-title">
+      <h1 id="import-title" tabindex="-1">导入游戏</h1>
+      <p class="intro">选择桌面编辑器「检查与导出」生成的运行用 JSON。</p>
+
+      <input id="package-file" type="file" accept=".json,application/json" hidden>
+      <div id="import-status" class="import-status" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <p>正在检查并创建对局<span id="pending-file"></span></p>
+      </div>
+
+      <section id="import-problem" class="import-problem" aria-labelledby="problem-title" hidden>
+        <h2 id="problem-title" tabindex="-1"></h2>
+        <p id="problem-file" class="problem-file"></p>
+        <p id="problem-message"></p>
+        <dl id="problem-details" class="problem-details" hidden>
+          <div id="problem-path-row">
+            <dt>文件位置</dt>
+            <dd><code id="problem-path"></code></dd>
+          </div>
+          <div id="problem-code-row">
+            <dt>错误编号</dt>
+            <dd><code id="problem-code"></code></dd>
+          </div>
+        </dl>
+      </section>
+
+      <button id="choose-package" class="button primary" type="button" disabled>选择对局包</button>
+      <p class="hint">要继续编辑游戏，请在桌面编辑器中打开工程文件。</p>
+
+      <noscript><p>请启用 JavaScript 后刷新页面，以便读取对局包。</p></noscript>
+    </section>
+
+    <section id="handoff-panel" class="panel handoff" aria-labelledby="handoff-title" hidden>
+      <h1 id="handoff-title" tabindex="-1">等候交接</h1>
+      <dl id="handoff-details" class="handoff-details" hidden>
+        <div>
+          <dt>接手席位</dt>
+          <dd id="handoff-seat"></dd>
+        </div>
+        <div id="handoff-progress-row" hidden>
+          <dt>当前操作</dt>
+          <dd id="handoff-progress"></dd>
+        </div>
+      </dl>
+      <p id="handoff-note" class="hint" role="status"></p>
+      <p id="handoff-next" class="hint handoff-next" hidden></p>
+      <button id="take-seat" class="button primary" type="button" aria-describedby="handoff-note handoff-next">接手对局</button>
+      <button id="retry-request" class="button primary" type="button" hidden>重试</button>
+      <button id="new-import" class="button secondary" type="button">导入另一个对局包</button>
+    </section>
+
+    <section id="player-panel" class="panel player-panel" aria-labelledby="player-title" hidden>
+      <div class="player-header">
+        <div>
+          <h1 id="player-title" tabindex="-1">对局桌面</h1>
+          <p id="player-seat" class="hint"></p>
+        </div>
+        <button id="cover-table" class="button secondary" type="button">遮住桌面</button>
+      </div>
+      <p id="player-status" class="player-status" role="status" hidden></p>
+      <p id="player-settlement" class="player-status" role="status" hidden></p>
+      <section id="movement-turn" class="movement-turn" aria-labelledby="movement-turn-title" hidden></section>
+      <section id="player-result" class="player-result" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" tabindex="-1"></h2>
+        <p id="result-ended" class="hint" hidden>对局已结束。</p>
+        <table id="result-table" class="result-table" aria-labelledby="result-title" hidden>
+          <thead>
+            <tr><th scope="col">结果项目</th><th scope="col">内容</th></tr>
+          </thead>
+          <tbody id="result-fields"></tbody>
+        </table>
+        <button id="start-new-game" class="button secondary" type="button" hidden>开始另一局</button>
+      </section>
+      <div class="player-columns">
+        <section id="player-controls" class="player-controls" aria-labelledby="actions-title">
+          <h2 id="actions-title">当前可做</h2>
+          <p id="empty-actions" class="hint" hidden>当前席位暂时没有可操作的动作。</p>
+          <section id="player-hand" class="player-hand" aria-labelledby="player-hand-title" hidden></section>
+          <div id="player-actions" class="player-actions"></div>
+          <p id="action-guide" class="hint" hidden>选择动作后可以填写并提交。</p>
+          <form id="action-form" class="action-form" novalidate hidden>
+            <h3 id="action-title" tabindex="-1"></h3>
+            <p id="hand-selection" class="hand-selection" role="status" hidden></p>
+            <div id="action-fields"></div>
+            <p id="action-error" class="action-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="submit-action" class="button primary" type="submit">提交动作</button>
+              <button id="cancel-action" class="button secondary" type="button">取消</button>
+            </div>
+          </form>
+        </section>
+        <section id="player-records" class="player-records" aria-label="对局消息" hidden></section>
+        <div class="table-area">
+          <section id="movement-board" class="movement-board" aria-labelledby="movement-board-title" hidden></section>
+          <div id="layout-heading" class="layout-heading" hidden>
+            <h2 id="layout-title">游戏布置</h2>
+            <button id="fit-layout" class="button secondary" type="button" aria-pressed="false" aria-controls="player-layout" hidden>适应宽度</button>
+          </div>
+          <div id="player-layout" class="player-layout" role="region" aria-labelledby="layout-title" tabindex="0" hidden></div>
+          <details id="movement-region-details" open>
+            <summary id="movement-region-summary" hidden>查看区域明细</summary>
+            <section id="player-regions" class="player-regions" aria-label="可见游戏区域"></section>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -654,7 +654,10 @@ class RulesWindow(QMainWindow):
         return f"{head}…{name}"
 
     def _refresh_all(self) -> None:
+        from .rules_workspace import refresh_current_rules
+
         self.assistant.sync()
+        refresh_current_rules(self)
         if not getattr(self, "_debug_use_external", False):
             self._refresh_debug_selectors(self.applied or {})
             self._debug_source_ui(False)

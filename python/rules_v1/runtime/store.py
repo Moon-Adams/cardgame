@@ -8,15 +8,38 @@ TASK-11 第一批补充 `commit`：快照与宿主附加状态（capabilities/te
 """
 from __future__ import annotations
 
+import base64
 import json
 import sqlite3
+import zlib
 from dataclasses import asdict
 from typing import Any, Mapping
 
 from rules_v1.model.instance import MatchState
 
 
-def encode_match_snapshot(state: MatchState) -> str:
+_PACKED = "zlib-json/1"
+
+
+def pack_history(value):
+    """Compress large repetitive logs in new player commits without dropping a revision."""
+    raw = json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+    if len(raw) < 65536:
+        return value
+    encoded = base64.b64encode(zlib.compress(raw, level=1)).decode("ascii")
+    return [_PACKED, encoded] if len(encoded) < len(raw) else value
+
+
+def unpack_history(value):
+    if isinstance(value, list) and len(value) == 2 and value[0] == _PACKED:
+        try:
+            return json.loads(zlib.decompress(base64.b64decode(value[1], validate=True)))
+        except zlib.error as error:
+            raise ValueError("存档记录无法还原") from error
+    return value
+
+
+def encode_match_snapshot(state: MatchState, *, compact=False) -> str:
     snapshot = asdict(state)
     for field in ("owners", "controllers"):
         relations = snapshot[field]
@@ -25,11 +48,18 @@ def encode_match_snapshot(state: MatchState) -> str:
                 [kind, identifier, value]
                 for (kind, identifier), value in sorted(relations.items())
             ]
+    if compact:
+        for key in ("movement_data", "facility_dice", "role_data"):
+            if snapshot.get(key):
+                snapshot[key] = pack_history(snapshot[key])
     return json.dumps(snapshot, ensure_ascii=False, sort_keys=True)
 
 
 def _decode_match_snapshot(payload: str) -> dict[str, Any]:
     snapshot = json.loads(payload)
+    for key in ("movement_data", "facility_dice", "role_data"):
+        if key in snapshot:
+            snapshot[key] = unpack_history(snapshot[key])
     for field in ("owners", "controllers"):
         rows = snapshot.get(field)
         if isinstance(rows, list):
@@ -89,7 +119,7 @@ class SQLiteStore:
         与业务状态写入**同一事务**，避免出现“业务已提交、请求进度未写”的重付窗口。
         返回 True 表示本次新写入（幂等重复提交返回 False）。
         """
-        snapshot = encode_match_snapshot(state)
+        snapshot = encode_match_snapshot(state, compact=(extras or {}).get("format") == "player-match/1")
         payload = json.dumps(dict(extras or {}), ensure_ascii=False, sort_keys=True)
         durable = (None if durable_request is None else
                    json.dumps(dict(durable_request), ensure_ascii=False, sort_keys=True))

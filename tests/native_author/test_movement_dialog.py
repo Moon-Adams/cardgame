@@ -72,6 +72,56 @@ class MovementModelTests(unittest.TestCase):
         self.assertEqual(removed.package["document"]["events"], original["document"]["events"])
 
 
+    def test_complete_move_registry_keeps_other_actions_and_returns_to_legacy(self):
+        base = movement_project()
+        first = MoveRuleEdit("calls", "move-blue",
+                             MovementCall("move", "result", "T.MOVE", "blue", {"steps": 2}, walk_all=True),
+                             create=True)
+        second = MoveRuleEdit("calls", "move-red",
+                              MovementCall("move", "payment", "T.MOVE", "red", {"steps": 2}, walk_all=True),
+                              create=True)
+        result = apply_movement_rules(base, [MoveRuleEdit("routes", "board", route(), create=True), first, second])
+        self.assertTrue(result.ok, result.diagnostics)
+        original = result.package
+
+        def rules(package):
+            return package["document"]["initialSetup"]["movementRules"]
+
+        self.assertEqual(rules(original)["version"], "movement/2")
+        self.assertEqual(rules(original)["walkAll"], ["move-blue", "move-red"])
+        update = MoveRuleEdit("calls", "move-blue",
+                              MovementCall("move", "result", "T.MOVE", "blue", {"steps": 3}, walk_all=True))
+        still_enabled = apply_movement_rules(original, update)
+        self.assertTrue(still_enabled.ok, still_enabled.diagnostics)
+        self.assertEqual(rules(still_enabled.package)["walkAll"], ["move-blue", "move-red"])
+        turn_off = MoveRuleEdit("calls", "move-blue",
+                                MovementCall("move", "result", "T.RELOCATE", "blue", {"target": {"region": "H"}}))
+        updated = apply_movement_rules(still_enabled.package, turn_off)
+        self.assertTrue(updated.ok, updated.diagnostics)
+        self.assertEqual(rules(updated.package)["walkAll"], ["move-red"])
+        removed = apply_movement_rules(updated.package, MoveRuleEdit("calls", "move-red", None))
+        self.assertTrue(removed.ok, removed.diagnostics)
+        self.assertEqual(rules(removed.package)["version"], "movement/1")
+        self.assertNotIn("walkAll", rules(removed.package))
+        self.assertEqual(rules(original)["walkAll"], ["move-blue", "move-red"])
+
+    def test_rejects_adding_a_location_event_to_an_enabled_route(self):
+        project = movement_project()
+        prepared = apply_movement_rules(project, [
+            MoveRuleEdit("routes", "board", route(), create=True),
+            MoveRuleEdit("calls", "walk", MovementCall("move", "result", "T.MOVE", "blue", {"steps": 2},
+                                                      walk_all=True), create=True),
+        ])
+        self.assertTrue(prepared.ok, prepared.diagnostics)
+        baseline = deepcopy(prepared.package)
+        with_event = route()
+        with_event["stops"][1]["eventId"] = "move"
+        refused = apply_movement_rules(prepared.package, MoveRuleEdit("routes", "board", with_event))
+        self.assertFalse(refused.ok)
+        self.assertIn("地点「one」有到达事件", str(refused.diagnostics[0]))
+        self.assertEqual(prepared.package, baseline)
+
+
 class MovementQtTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -93,6 +143,104 @@ class MovementQtTests(unittest.TestCase):
         self.assertTrue(dialog.confirm.isEnabled(), dialog.status.text())
         QTest.mouseClick(dialog.confirm, Qt.MouseButton.LeftButton)
         self.assertEqual(dialog.result(), QDialog.DialogCode.Accepted, dialog.status.text())
+
+    def test_roll_choices_follow_selected_event_flow_and_describe_the_moving_piece(self):
+        project = movement_project()
+        doc = project["document"]
+        doc["events"].append({"id": "other-action", "flowId": "other", "segments": {}})
+        doc["invocations"].extend([
+            {"id": marker, "eventId": event, "flowId": flow, "methodBinding": {"methodId": "T.ROLL"}}
+            for marker, event, flow in (("roll-here", "move", "game"), ("roll-away", "other-action", "other"))
+        ])
+        form = self.show(MovementCallForm(project))
+        self.select(form.method, "T.MOVE")
+        self.assertEqual(form.form.labelForField(form.receiver).text(), "哪枚棋子移动")
+        self.select(form.event, "move")
+        self.assertEqual(form.roll_source.findData("roll-away"), -1)
+        self.select(form.roll_source, "roll-here")
+        self.assertTrue(form.steps.isHidden())
+        self.select(form.event, "other-action")
+        self.assertEqual(form.roll_source.currentData(), "")
+        self.assertEqual(form.roll_source.findData("roll-here"), -1)
+        self.assertGreaterEqual(form.roll_source.findData("roll-away"), 0)
+
+        doc["events"].clear()
+        dialog = self.show(MovementDialog(project))
+        self.assertIn("事件与流程 → 事件", dialog.empty["calls"].text())
+        self.assertFalse(dialog.actions["calls"][0].isEnabled())
+
+    def test_entire_path_is_opt_in_and_cancel_does_not_change_existing_rules(self):
+        prior = apply_movement_rules(movement_project(), [
+            MoveRuleEdit("routes", "board", route(), create=True),
+            MoveRuleEdit("calls", "walk", MovementCall("move", "result", "T.MOVE", "blue", {"steps": 2}),
+                         create=True),
+        ])
+        self.assertTrue(prior.ok, prior.diagnostics)
+        project = prior.package
+        window = RulesWindow()
+        self.addCleanup(window.close)
+        self.addCleanup(window._mark_clean)
+        window._adopt_agent(project)
+
+        def edit_move(editor, *, cancel):
+            def prepare(form):
+                self.assertFalse(form.walk_all.isChecked())
+                self.assertIn("同一个流程状态", form.walk_hint.text())
+                form.walk_all.click()
+                self.assertTrue(form.walk_all.isChecked())
+                self.assertIn("到达事件", form.walk_hint.text())
+                form.accept()
+                self.assertEqual(form.result(), QDialog.DialogCode.Accepted, form.status.text())
+                return form.result()
+
+            editor.lists["calls"].setCurrentRow(0)
+            with patch.object(MovementCallForm, "exec", new=prepare):
+                editor.actions["calls"][1].click()
+            self.assertIn("一次走完", editor.lists["calls"].item(0).text())
+            self.assertIs(window.applied, project)
+            if cancel:
+                editor.reject()
+            else:
+                editor.accept()
+                self.assertTrue(editor.changed, editor.status.text())
+            return editor.result()
+
+        with patch.object(MovementDialog, "exec", new=lambda dialog: edit_move(dialog, cancel=True)):
+            self.assertFalse(show_movement_editor(window))
+        self.assertEqual(project["document"]["initialSetup"]["movementRules"]["version"], "movement/1")
+        self.assertNotIn("walkAll", project["document"]["initialSetup"]["movementRules"])
+        with patch.object(MovementDialog, "exec", new=lambda dialog: edit_move(dialog, cancel=False)):
+            self.assertTrue(show_movement_editor(window))
+        candidate = window.applied
+        self.assertEqual(candidate["document"]["initialSetup"]["movementRules"]["walkAll"], ["walk"])
+
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "whole-path.json"
+            self.assertTrue(window._save_to(file))
+            self.assertTrue(window.open_project(file))
+            document = window.applied["document"]
+            row = next(item for item in document["invocations"] if item["id"] == "walk")
+            form = self.show(MovementCallForm(window.applied, row))
+            self.assertTrue(form.walk_all.isChecked())
+            self.assertEqual(document["initialSetup"]["movementRules"]["version"], "movement/2")
+
+    def test_complete_move_rejects_a_route_with_an_arrival_event(self):
+        with_event = route()
+        with_event["stops"][1]["eventId"] = "move"
+        project = apply_movement_rules(movement_project(),
+                                       MoveRuleEdit("routes", "board", with_event, create=True)).package
+        form = self.show(MovementCallForm(project))
+        form.identifier.setText("walk")
+        self.select(form.event, "move")
+        self.select(form.receiver, "blue")
+        form.walk_all.setChecked(True)
+        form.accept()
+        self.assertNotEqual(form.result(), QDialog.DialogCode.Accepted)
+        self.assertIn("地点「one」有到达事件", form.status.text())
+        self.assertTrue(form.walk_all.isChecked())
+        form.walk_all.setChecked(False)
+        self.confirm(form)
+        self.assertFalse(form.edit.value.walk_all)
 
     def test_route_actions_save_reopen_and_history(self):
         original = movement_project()

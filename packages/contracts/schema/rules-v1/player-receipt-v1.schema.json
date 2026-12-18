@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cardgame.local/rules-v1/player-receipt-v1.schema.json",
+  "title": "丢失换席回执时恢复中立屏 player-receipt/1",
+  "description": "原请求号、对局与提交席证明只可重取尚未被接手的中立回执。",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/reply"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^\\S(?:.*\\S)?(?![\\s\\S])"
+    },
+    "neutral": {
+      "type": "object",
+      "properties": {
+        "seatLabel": {
+          "$ref": "#/$defs/id"
+        },
+        "progress": {
+          "type": "string"
+        },
+        "handoffId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "seatLabel",
+        "progress",
+        "handoffId"
+      ],
+      "additionalProperties": false
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "$ref": "#/$defs/id"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "matchId",
+        "packageDigest"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "player-receipt/1"
+        },
+        "operation": {
+          "const": "recover"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "matchId": {
+          "$ref": "#/$defs/id"
+        },
+        "packageDigest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "seatToken": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "version",
+        "operation",
+        "requestId",
+        "matchId",
+        "packageDigest",
+        "seatToken"
+      ],
+      "additionalProperties": false
+    },
+    "reply": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-receipt/1"
+            },
+            "operation": {
+              "const": "recover"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": true
+            },
+            "game": {
+              "$ref": "#/$defs/address"
+            },
+            "phase": {
+              "const": "handoff"
+            },
+            "screen": {
+              "$ref": "#/$defs/neutral"
+            },
+            "receiptId": {
+              "$ref": "#/$defs/id"
+            },
+            "takeToken": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "game",
+            "phase",
+            "screen",
+            "receiptId",
+            "takeToken"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "const": "player-receipt/1"
+            },
+            "operation": {
+              "const": "recover"
+            },
+            "requestId": {
+              "$ref": "#/$defs/id"
+            },
+            "ok": {
+              "const": false
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "$ref": "#/$defs/id"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "required": [
+                "code",
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "version",
+            "operation",
+            "requestId",
+            "ok",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

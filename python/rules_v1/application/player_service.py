@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import base64
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 import json
 import random
 import secrets
@@ -19,9 +19,10 @@ from ..runtime.match_runtime import MatchRuntime
 from ..runtime.opening_checkpoint import _restore_state
 from ..runtime.recovery import recover
 from ..runtime.region_commit import _decode, _encode
-from ..runtime.store import SQLiteStore
+from ..runtime.store import SQLiteStore, pack_history
 from .player_opening import PlayerCursor, open_player_runtime, waiting_cursor
 from .player_package import PlayerPackage, load_player_package
+from .player_projection import project_seat as project_seat
 from .service import MatchService
 
 _FORMAT = "player-match/1"
@@ -52,14 +53,12 @@ class ActiveMatch:
     take_token: str = field(repr=False)
     recovery_token: str = field(repr=False)
     _package_bytes: bytes = field(repr=False)
+    seat_token: str | None = field(default=None, repr=False)
+    current_player: str | None = None
 
     def neutral(self) -> dict[str, str]:
-        current = self.cursor.eligible_players[0]
-        seat = next(seat for seat in self.seats if seat.player_id == current)
-        batch = self.runtime.input_round
-        submitted = len(batch.responses) if self.cursor.phase == "input" and batch else 0
-        return {"seatLabel": seat.seat_id, "handoffId": self.cursor.handoff_id,
-                "progress": f"{submitted}/{len(self.cursor.eligible_players)}"}
+        from .player_handoff import neutral_screen
+        return neutral_screen(self)
 
 
 def _seats(runtime: MatchRuntime) -> tuple[PlayerSeat, ...]:
@@ -97,7 +96,8 @@ def _payload(match: ActiveMatch) -> dict:
         "packageDigest": match.package.packageDigest,
         "authorDigest": rt.compiled.authorDigest,
         "assetDigests": _asset_digests(match.package),
-        "runtime": _encode(attrs),
+        "regionOrder": list(rt.state.regions),
+        "runtime": pack_history(_encode(attrs)),
         "start": _encode((start.progress, start.committed, start.selected_global)),
         "host": rt.host.to_payload(),
         "rng": capture_rng(rt.rng),
@@ -107,6 +107,8 @@ def _payload(match: ActiveMatch) -> dict:
         "cursor": asdict(match.cursor),
         "takeToken": match.take_token,
         "recoveryToken": match.recovery_token,
+        "seatToken": match.seat_token,
+        "currentPlayer": match.current_player,
     }
 
 
@@ -129,6 +131,12 @@ def _compile(package: PlayerPackage):
 def _restore_runtime(package: PlayerPackage, record, compiled) -> MatchRuntime:
     data = record.extras
     board = _restore_state(record.snapshot)
+    # SQLite's canonical snapshots sort dictionary keys. Preserve the table's
+    # actual presentation order, including dynamically created regions.
+    order = data.get("regionOrder", list(board.regions))
+    if len(order) != len(board.regions) or set(order) != set(board.regions):
+        raise ValueError("stored region order differs from snapshot")
+    board = replace(board, regions={key: board.regions[key] for key in order})
     attrs = _decode(data["runtime"])
     controls = attrs.pop("_flow_controls")
     if attrs["flow_start"] != package.authorPackage.initialSetup["flowStart"]:
@@ -210,11 +218,24 @@ class PlayerService:
         self.matches[match_id] = match
         return match
 
+    def command(self, request: dict) -> dict:
+        """Handle a validated formal player command, after transport validation."""
+        from .player_commands import dispatch
+        return dispatch(self, request)
+
     def restore(self, match_id: str) -> ActiveMatch:
         cached = self.matches.get(match_id)
-        if cached is not None:
-            return cached
         try:
+            if cached is not None:
+                # A second process can take the same table without moving the board.
+                # Recheck both the revision and the current authority before any read or replay.
+                current = self.store.conn.execute(
+                    "SELECT revision, json_extract(payload, '$.seatToken'), json_extract(payload, '$.takeToken') "
+                    "FROM commit_extras WHERE match_id=? ORDER BY revision DESC LIMIT 1",
+                    (match_id,)).fetchone()
+                if current == (cached.runtime.revision, cached.seat_token, cached.take_token):
+                    return cached
+                self.matches.pop(match_id, None)
             record = recover(self.store, match_id)
             data = record.extras
             if record.revision is None:
@@ -235,7 +256,15 @@ class PlayerService:
             if (seats != _seats(runtime) or not isinstance(take, str) or not take.startswith("take-")
                     or not isinstance(recovery, str) or not recovery.startswith("recovery-")):
                 raise ValueError("stored host identity differs")
-            match = ActiveMatch(match_id, package, runtime, seats, cursor, take, recovery, raw)
+            match = ActiveMatch(match_id, package, runtime, seats, cursor, take, recovery, raw,
+                                data.get("seatToken"), data.get("currentPlayer"))
+            if match.seat_token is not None or match.current_player is not None:
+                from .player_handoff import designated_player
+                if (not isinstance(match.seat_token, str) or not match.seat_token
+                        or match.current_player not in runtime.state.players
+                        or (cursor.phase not in ("idle", "ended")
+                            and match.current_player != designated_player(match))):
+                    raise ValueError("stored seat does not match the active handoff")
         except (BusinessFailure, ExecutionError, sqlite3.Error, OSError, ValueError, TypeError,
                 KeyError, AttributeError, IndexError, OverflowError) as exc:
             if isinstance(exc, PlayerServiceError) and exc.code == "MATCH_NOT_FOUND":

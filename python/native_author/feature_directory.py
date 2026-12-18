@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
 )
 from .card_ui import label, style_dialog
 from .rule_sections import SECTIONS as RULE_SECTIONS
+from .rules_workspace import current_score_parameter, show_current_parameter
 
 # Each group links to a real workspace. Each pending item names the *remaining*
 # operation, not an entire module which may already have an editor.
@@ -25,7 +26,7 @@ SECTIONS = (
         ("E05a", "自动计算属性"), ("E05a", "通用属性重置时机"),
         
     )),
-    ("地图与其他物料", (*MATERIAL_CATEGORIES, "授予与消耗标记", "标记与到期", "试用物料", "设施与骰子", "等级与投掷", "地图与走棋", "查看与续步", "余额与库存", "资源明细", "玩家账户", "区域归属与收益", "交易与清偿", "分支路线", "到达时修改属性", "规则编辑", "其他物料与设置"), (
+    ("地图与其他物料", (*MATERIAL_CATEGORIES, "授予与消耗标记", "标记与到期", "试用物料", "设施与骰子", "等级与投掷", "地图与走棋", "轮流掷骰选棋", "落点碰撞", "终点与排名", "查看与续步", "余额与库存", "资源明细", "玩家账户", "区域归属与收益", "交易与清偿", "固定路线与分支", "到达时修改属性", "规则编辑", "其他物料与设置"), (
     )),
     ("开局与布局", ("规则编辑", "批量创建玩家席位", "玩家席位与归属", "分配身份与技能", "人数限制、参数与区域", "附着与计容", "开局流程与第一步", "玩家可见范围", "物料快照", "布局"), (
         ("M039", "状态数据定义"), ("M039", "定义字段管理"),
@@ -33,10 +34,10 @@ SECTIONS = (
     ("条件与牌型", ("查询与条件", "出牌条件", "集合与批量操作", "批量记录", "摸牌与弃牌", "事件", "规则编辑", "判定试算", "牌型与大小", "试算牌型"), (
         ("M021", "管理查询读取声明"), ("M021", "调整出口顺序"),
     )),
-    ("流程与事件", ("游戏流程", "阶段顺序与投票", "出牌顺序", "叫分与分队", "事件", "结算顺序", "对象动作", "触发与次数限制", "组合与专属动作", "动作参数来源", "属性与变更", "属性与记录", "计时与寄存", "时钟与寄存明细", "多人提交", "模拟玩家选择", "中途响应", "处理响应", "候选与裁决"), (
+    ("流程与事件", ("游戏流程", "轮流行动", "阶段顺序与投票", "出牌顺序", "叫分与分队", "事件", "结算顺序", "对象动作", "触发与次数限制", "组合与专属动作", "动作参数来源", "属性与变更", "属性与记录", "计时与寄存", "时钟与寄存明细", "多人提交", "模拟玩家选择", "中途响应", "处理响应", "候选与裁决"), (
         ("M026", "修改已复制条件的来源"), 
     )),
-    ("计分与结束", ("统计投票", "每轮积分", "积分与排名", "终局规则", "处理终局", "胜者与队伍计分", "计分项与资格", "计分公式与输出", "阵营胜负", "查看和牌", "抽牌与计分", "逐轮试玩", "结果展示", "规则编辑"), (
+    ("计分与结束", ("终点与排名", "统计投票", "每轮积分", "积分与排名", "终局规则", "处理终局", "胜者与队伍计分", "计分项与资格", "计分公式与输出", "阵营胜负", "查看和牌", "抽牌与计分", "逐轮试玩", "结果展示", "规则编辑"), (
     )),
     ("手牌与牌组", ("抽牌与跳过", "牌组比较与倍率", "过牌与清桌", "手牌与判定来源", "手牌分组", "牌型与大小", "摸牌与弃牌"), ()),
     ("调试与试玩", ("检查与导出", "运行调试", "事件调试", "模拟席位", "试玩", "保存对局", "恢复对局", "代玩家操作", "当前流程与输入", "玩家视角"), (
@@ -81,12 +82,25 @@ class FeatureDirectory(QDialog):
         body.addWidget(self.categories)
         self.pages = QStackedWidget()
         body.addWidget(self.pages, 1)
+        rules_host = host if hasattr(host, "navigation") else getattr(host, "_rules_window", None)
+        current_score = current_score_parameter(getattr(rules_host, "applied", None))
         for title, routes, pending in SECTIONS:
             self.categories.addItem(title)
             page = QWidget()
             column = QVBoxLayout(page)
             column.setContentsMargins(8, 2, 8, 6)
             column.addWidget(label(title, "title"))
+            if title == "计分与结束":
+                if current_score:
+                    column.addWidget(label("本工程计分", "muted"))
+                    button = QPushButton()
+                    button.setAutoDefault(False)
+                    show_current_parameter(button, current_score)
+                    target = ("current-rule", current_score["id"])
+                    button.clicked.connect(lambda checked=False, route=target: self._select(route))
+                    column.addWidget(button)
+                else:
+                    column.addWidget(label("当前工程没有可直接修改的计分数值。", "muted"))
             grid = QGridLayout()
             column.addLayout(grid)
             for i, route in enumerate(routes):
@@ -189,6 +203,14 @@ def go_to(host, title):
     else:
         host.open_rules_window()
         w = host._rules_window
+    if isinstance(title, tuple) and title[0] == "current-rule":
+        w.navigation["规则编辑"].click()
+        button = w.current_rule_buttons.get(title[1])
+        if button is not None:
+            button.click()
+        else:
+            w._set_status("当前工程的计分设置已变化，请重新打开功能导航。")
+        return
     quick = {"更多规则示例":"sample_list", "升级规则版本":"upgrade_rules", "新建空白工程":"blank", "撤销上一步":"undo", "重做上一步":"redo",
              "批量创建玩家席位": "batch_seats", "玩家席位与归属": "table_setup",
              "人数限制、参数与区域": "match_options", "附着与计容": "attachment",

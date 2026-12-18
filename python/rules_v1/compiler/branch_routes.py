@@ -19,7 +19,10 @@ def _name(value):
 
 def _paths(rule, locations, path):
     choices = rule["paths"]
-    if not isinstance(choices, list) or len(choices) < 2:
+    if rule.get("mode") == "fixed":
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise FieldError(path + "/paths", "固定路线需要恰好一条路径")
+    elif not isinstance(choices, list) or len(choices) < 2:
         raise FieldError(path + "/paths", "请设置至少两条候选分叉")
     starts, ids, routes = set(), set(), set()
     for index, choice in enumerate(choices):
@@ -52,9 +55,14 @@ def _validate_shape(rule, path, ids):
             raise FieldError(path, "请检查分叉规则的字段")
         return
     version = rule["routeOptionsVersion"]
-    if type(version) is not int or version != ROUTE_OPTIONS_VERSION:
+    if type(version) is not int or version not in (ROUTE_OPTIONS_VERSION, 3):
         raise FieldError(path + "/routeOptionsVersion", "不支持此分叉设置版本")
-    if set(rule) not in (OPTIONS_FIELDS, OPTIONS_FIELDS | ARRIVAL_FIELDS):
+    allowed = OPTIONS_FIELDS
+    if version == 3:
+        if rule.get("mode") != "fixed":
+            raise FieldError(path + "/mode", "请选择固定路线")
+        allowed = allowed | {"mode"}
+    if set(rule) not in (allowed, allowed | ARRIVAL_FIELDS):
         raise FieldError(path, "到达时修改属性需同时填写字段和整数增减值")
     if "finishDelta" in rule:
         delta = rule["finishDelta"]

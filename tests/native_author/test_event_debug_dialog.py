@@ -14,10 +14,15 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from native_author.event_debug_dialog import EventDebugDialog
+from native_author.facility_rules import FacilityCall, FacilityOrDiceEdit, apply_facility_or_dice
+from native_author.first_use_die import create_opening_die
+from native_author.movement_rules import MoveRuleEdit, MovementCall, apply_movement_rules
 from native_author.play_action_dialog import PlayActionDialog
 from native_author.receipt_source import ReceiptSourceDialog
 from native_author.rules_window import RulesWindow
 from rules_v1.runtime.host_fields import read_field
+
+from .test_movement_dialog import movement_project, route
 
 
 SAMPLES = ROOT / "reports" / "codex" / "initial-demo" / "lg1" / "l1" / "samples"
@@ -189,6 +194,68 @@ class EventDebugDialogTests(unittest.TestCase):
         self._click(dialog.step_button)
         self.assertEqual([item["eventId"] for item in dialog.snapshot["traceAll"]], ["play", "afterPlay"], dialog.status.text())
         self.assertEqual(read_field(dialog._live().runtime, "life"), 3)
+
+    def _dice_movement_dialog(self, *, off_route=False, walk_all=False):
+        project = movement_project()
+        for name, value in (("回合骰", 2), ("加成骰", 1)):
+            configured = create_opening_die(project, name, [value, value])
+            self.assertTrue(configured.ok, configured.diagnostics)
+            project = configured.package
+        if off_route:
+            placement = next(row for row in project["document"]["initialSetup"]["placements"]
+                             if row["member"] == "blue")
+            placement["region"] = "D"
+        roll = FacilityCall("move", "result", "T.ROLL", "回合骰", {}, ("回合骰", "加成骰"), position=1)
+        rolled = apply_facility_or_dice(project, FacilityOrDiceEdit("calls", "turn-roll", roll, create=True))
+        self.assertTrue(rolled.ok, rolled.diagnostics)
+        result = apply_movement_rules(rolled.package, [
+            MoveRuleEdit("routes", "board", route(), create=True),
+            MoveRuleEdit("calls", "walk", MovementCall("move", "result", "T.MOVE", "blue", {"steps": 1},
+                                                      {"rollId": "turn-roll"}, walk_all=walk_all), create=True),
+        ])
+        self.assertTrue(result.ok, result.diagnostics)
+        window = self._window()
+        window._adopt_agent(result.package)
+        window._mark_clean()
+        self.assertTrue(window.run_debug_start(), window.status_label.text())
+        return self._dialog(window)
+
+    def test_recent_changes_starts_with_committed_dice_total_and_actual_movement(self):
+        dialog = self._dice_movement_dialog()
+        self._click(dialog.step_button)
+        runtime = dialog._live().runtime
+        self.assertEqual(runtime.state.placements["blue"].region_id, "R_one")
+        text = dialog.changes.toPlainText()
+        self.assertIn("回合骰：2", text.splitlines()[0])
+        self.assertIn("加成骰：1", text.splitlines()[0])
+        self.assertIn("投掷总点数 3", text.splitlines()[0])
+        self.assertIn("blue 从 H 移到 R_one", text.splitlines()[1])
+        self.assertIn("本次已走 1/3 步，余 2 步", text.splitlines()[1])
+        self.assertIn("流程已切换，余步不能继续", text.splitlines()[1])
+        self.assertIn("原始提交记录", text)
+        self.assertIn('"invocationId": "turn-roll"', text)
+        self.assertIn("结果已提交", text)
+
+    def test_whole_walk_does_not_warn_about_already_completed_steps(self):
+        dialog = self._dice_movement_dialog(walk_all=True)
+        self._click(dialog.step_button)
+        runtime = dialog._live().runtime
+        self.assertEqual(runtime.state.movement_data["active"]["blue"]["phase"], "complete")
+        text = dialog.changes.toPlainText()
+        self.assertIn("blue 从 H 移到 H（本次已走 3/3 步）", text.splitlines()[1])
+        self.assertNotIn("余步不能继续", text)
+        self.assertIn("R_two", text)
+
+    def test_failed_result_does_not_display_rolled_back_dice_or_moves(self):
+        dialog = self._dice_movement_dialog(off_route=True)
+        self._click(dialog.step_button)
+        runtime = dialog._live().runtime
+        self.assertFalse(runtime.state.facility_dice.get("records"))
+        self.assertFalse(runtime.state.movement_data.get("records"))
+        text = dialog.changes.toPlainText()
+        self.assertIn("result_error", text)
+        self.assertNotIn("投掷总点数", text)
+        self.assertNotIn("blue 从", text)
 
     def test_small_dialog_keeps_actions_reachable_and_keyboard_can_cancel_input(self):
         dialog = self._dialog(self._window("正常"))

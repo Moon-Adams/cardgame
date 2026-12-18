@@ -10,7 +10,11 @@ SECTIONS = {
     "trade_accounts": ("玩家账户", "trade", "accounts"),
     "trade_ownership": ("区域归属与收益", "trade", "ownership"),
     "trade_editor": ("交易与清偿", "trade", "transfers"),
-    "branch_editor": ("分支路线", "branch", "path"),
+    "turn_policy_editor": ("轮流行动", "turn_policy", None),
+    "movement_turn_editor": ("轮流掷骰选棋", "movement", "turn"),
+    "landing_editor": ("落点碰撞", "movement", "landing"),
+    "finish_order_editor": ("终点与排名", "movement", "finish"),
+    "branch_editor": ("固定路线与分支", "branch", "path"),
     "branch_arrival": ("到达时修改属性", "branch", "arrival"),
     "compare_bid": ("叫分与分队", "compare", "bid"),
     "compare_rule_editor": ("牌组比较与倍率", "compare", "play"),
@@ -30,17 +34,19 @@ def open_section(window, route):
     from .branch_dialog import show_branch_editor
     from .compare_rule_dialog import show_compare_editor
     from .hand_score_dialog import show_hand_score_editor
+    from .movement_dialog import show_movement_editor
     from .penalty_dialog import show_penalty_editor
     from .secret_role_dialog import show_secret_role_editor
     from .trade_dialog import show_trade_editor
+    from .turn_policy_dialog import show_turn_policy_editor
 
     title, family, section = SECTIONS[route]
     if window.applied is None:
         window._set_status(f"要编辑「{title}」，请先新建或打开工程。")
         window.blank_button.setFocus()
         return False
-    editor = {"roles": show_secret_role_editor, "trade": show_trade_editor,
-              "branch": show_branch_editor, "compare": show_compare_editor,
+    editor = {"roles": show_secret_role_editor, "trade": show_trade_editor, "turn_policy": show_turn_policy_editor,
+              "branch": show_branch_editor, "movement": show_movement_editor, "compare": show_compare_editor,
               "play": show_penalty_editor, "hand": show_hand_score_editor}[family]
     return editor(window, section=section)
 

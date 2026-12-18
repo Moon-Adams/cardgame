@@ -96,7 +96,20 @@ class ObserverRuleForm(QDialog):
             for field_id, allowed in row.get("fields", {}).items():
                 self.add_field(field_id, allowed)
             actions = QHBoxLayout()
-            _button(actions, "添加字段", lambda: self.add_field())
+            if kind == "result":
+                self.result_metric_picker = QComboBox()
+                self.result_metric_picker.setAccessibleName("选择要展示的结果")
+                for label, key in (("胜者（按排名）", "winner"), ("获胜阵营", "faction"),
+                                   ("结束原因", "reason"), ("轮数", "roundNumber")):
+                    self.result_metric_picker.addItem(label, key)
+                for player in self.players:
+                    for label, key in (("本轮得分", "roundDelta"), ("累计分", "total"), ("名次", "rank")):
+                        self.result_metric_picker.addItem(f"{player} · {label}", f"{key}:{player}")
+                actions.addWidget(self.result_metric_picker)
+                _button(actions, "加入结果", self.add_result_metric)
+                _button(actions, "自填字段", lambda: self.add_field())
+            else:
+                _button(actions, "添加字段", lambda: self.add_field())
             actions.addStretch()
             form.addRow(actions)
 
@@ -135,6 +148,14 @@ class ObserverRuleForm(QDialog):
         combo.setMinimumContentsLength(12)
         _options(combo, rows, selected)
         return combo
+
+    def add_result_metric(self):
+        key = self.result_metric_picker.currentData()
+        for name, _ in self.field_rows:
+            if name.text().strip() == key:
+                name.setFocus()
+                return
+        self.add_field(key)
 
     def add_field(self, field_id="", audience=None):
         controls = QWidget()

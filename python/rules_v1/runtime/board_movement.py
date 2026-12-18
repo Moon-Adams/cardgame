@@ -80,6 +80,63 @@ def _control(board, piece):
             board.movement_data.get("controlVersions", {}).get(piece, 0)]
 
 
+def _land(runtime, board, data, progress, location):
+    plan = next((rule for rule in runtime.compiled.readPlans if rule.get("kind") == "landing/1"
+                 and rule["mapId"] == progress.map_id and location in rule["locations"]), None)
+    if not plan or progress.piece not in plan["returns"]:
+        return board
+    source = progress.position
+    own = plan["returns"][progress.piece]["group"]
+    for piece in board.region(source).members:
+        target = plan["returns"].get(piece)
+        if not target or target["group"] == own:
+            continue
+        current = data["active"].get(piece)
+        if current and current["phase"] == "waiting":
+            fail("落点上的棋子还有地点事件需要处理")
+        home = target["home"]
+        if home == source:
+            fail("返回区域已变为当前落点，请检查地图")
+        board = match.transfer_members(board, source, home, (piece,))
+        if current and current["phase"] == "ready":
+            current["progress"]["cancelled"] = True
+            current.update(phase="cancelled", work=[])
+        data["records"].append(dict(operation="return", piece=piece, by=progress.piece,
+                                    occurrence=progress.occurrence, source=source, region=home))
+    return board
+
+
+def _record_arrival(runtime, data, progress, location):
+    plan = next((p for p in runtime.compiled.readPlans
+                 if p.get("kind") == "finish-order/1" and p["mapId"] == progress.map_id), None)
+    if not plan:
+        return
+    group = plan["members"].get(progress.piece)
+    if not group or location != plan["teams"][group]["target"]:
+        return
+    rank = data.setdefault("finishOrders", {}).setdefault(
+        progress.map_id, {"arrivals": {}, "order": []})
+    reached = rank["arrivals"].setdefault(group, [])
+    order = rank["order"]
+    if progress.piece in reached or group in order:
+        return
+    reached.append(progress.piece)
+    count = plan["teams"][group]["count"]
+    data["records"].append(dict(operation="arrival", piece=progress.piece, group=group,
+                                occurrence=progress.occurrence, arrived=len(reached), required=count))
+    if len(reached) < count:
+        return
+
+    def assign(name, last=False):
+        order.append(name)
+        data["records"].append(dict(operation="rank", group=name, rank=len(order), last=last,
+                                    piece=progress.piece, occurrence=progress.occurrence))
+
+    assign(group)
+    if plan["rankLast"] and len(order) + 1 == len(plan["teams"]):
+        assign(next(name for name in plan["teams"] if name not in order), last=True)
+
+
 def _step(runtime, board, data, piece, context=None, segment="result"):
     row = data["active"].get(piece)
     if not row or row["phase"] != "ready":
@@ -95,6 +152,9 @@ def _step(runtime, board, data, piece, context=None, segment="result"):
     stop = row["visits"][progress.index - 1]
     data["records"].append(dict(piece=piece, occurrence=row["occurrence"], operation="step",
                                 index=progress.index, region=progress.position, locationId=stop["locationId"]))
+    if progress.done:
+        board = _land(runtime, board, data, progress, stop["locationId"])
+        _record_arrival(runtime, data, progress, stop["locationId"])
     branch = row.get("branch")
     if branch and branch["exact"] and progress.done:
         if "finishField" in branch:
@@ -126,6 +186,23 @@ def advance_piece(runtime, piece):
     if not board.movement_data:
         fail("请先用移动动作开始走棋")
     return _step(runtime, board, deepcopy(board.movement_data), piece)
+
+
+def relocation_allowed(runtime, board, call, steps):
+    """Read the actual roll produced by this segment, never a previous turn's last roll."""
+    guard = next((p["guards"][call.invocation_id] for p in runtime.compiled.readPlans
+                  if p.get("kind") == "move-guard/1" and call.invocation_id in p["guards"]), None)
+    if guard is None:
+        return True
+    for previous, _, result in reversed(steps):
+        if getattr(previous, "invocation_id", None) != guard["rollId"]:
+            continue
+        roll = result.facility_dice["records"][-1]
+        if roll["invocationId"] != guard["rollId"] or any(type(d["value"]) is not int for d in roll["results"]):
+            fail("请使用本次动作中掷出的整数点数")
+        return (sum(d["value"] for d in roll["results"]) == guard["total"]
+                and getattr(board.placements.get(call.receiver_id), "region_id", None) == guard["fromRegion"])
+    fail("移送前需要先执行所选的掷骰动作")
 
 
 def resolve_move(runtime, board, call, context):
@@ -223,7 +300,15 @@ def plan_movement(runtime, board, call, context, segment="result"):
             data["records"].append(dict(piece=piece, occurrence=occurrence, operation="stay",
                                         locationId=start, branchId=branch["id"]))
             return replace(board, movement_data=data)
-        return _step(runtime, board, data, piece, context, segment)
+        walk_all = any(p.get("kind") == "walk-all/1" and call.invocation_id in p["invocationIds"]
+                       for p in runtime.compiled.readPlans if isinstance(p, dict))
+        # A locked choice may select a different piece than the reference in the call.
+        if walk_all and any(stop.get("eventId") for stop in route["stops"]):
+            fail("所选棋子的路线需要处理地点事件，请使用逐步移动")
+        board = _step(runtime, board, data, piece, context, segment)
+        while walk_all and row["phase"] == "ready":
+            board = _step(runtime, board, data, piece, context, segment)
+        return board
     else:
         target = params["target"]["region"]
         row = data["active"].get(piece)

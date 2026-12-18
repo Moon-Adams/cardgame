@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QFormLayout, QHB
 from python.author_agent.session import AuthorSession
 from python.author_agent.exchange import LocalExchange
 from python.author_agent.tools import call_tool
+from python.author_agent.turn_parameters import parameters, summary
 
 
 class Response(QObject):
@@ -56,8 +57,18 @@ class AuthorDialog(QDialog):
         self.preview = QPushButton("预览并执行一次")
         form.addRow("使用当前工程与调试区的附加初始化", self.preview)
         self.instruction = QLineEdit()
-        self.instruction.setPlaceholderText("例如，把桌上的棋子翻到正面")
-        self.ask = QPushButton("向已配置模型发送当前规则和请求" if provider else "未配置模型，可手动预览")
+        setup = self.source["document"].get("initialSetup") or {}
+        options = parameters(self.source)
+        example = (f"把{options[0]['name']}从 {options[0]['value']} 改为 {options[0]['value'] + 1}" if options else
+                   "让剩下的一组自动排在最后" if setup.get("finishOrders") else
+                   "修改普通格清单" if setup.get("landingRules") else
+                   "把桌上的棋子翻到正面" if self.operation.count() else "描述想修改的规则")
+        self.instruction.setPlaceholderText("例如，" + example)
+        if not self.operation.count():
+            for control in (self.operation, self.direction, self.preview):
+                form.setRowVisible(control, False)
+        self.ask = QPushButton("向已配置模型发送当前规则和请求" if provider else
+                               "未配置模型，可手动预览" if self.operation.count() else "请先连接本机助手")
         self.ask.setEnabled(provider is not None)
         form.addRow("自然语言", self.instruction)
         self.local = QPushButton("选择本机助手交换文件夹…")
@@ -173,7 +184,9 @@ class AuthorDialog(QDialog):
             result["validation"] = call_tool(session, session.request("validate"))
         changes = call_tool(session, session.request("preview_changes"))["changes"]
         ready = bool(result["ok"] and changes and session.preview == session.validation)
-        self.message.setText("请核对差异和实际结果。" if ready else "未采用。请查看诊断，调整请求或手动编辑。")
+        note = summary(self.source, changes) if ready else ""
+        hint = note + "。请核对后采用。" if note else "请核对差异和实际结果。"
+        self.message.setText(hint if ready else "请查看诊断，调整请求或手动编辑。")
         self.details.setPlainText(json.dumps(dict(changes=changes, result=result),
                                              ensure_ascii=False, indent=2, default=str))
         self.adopt.setEnabled(ready)

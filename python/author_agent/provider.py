@@ -22,6 +22,7 @@ _PROMPT = (
 _CONTEXT_FIELDS = frozenset("""
     cardCycle targetScore scoreRegions deck discard shuffleFirst inputRound endEvents ended rounds recycled
     format formatVersion schemaVersion semanticVersion packageId
+    landingRules finishOrders rankLast groups pieces locations homeRegion mapId locationId
     placements attributes materialKind importId members inputRounds objects flows events invocations queries id definitionId kind source
     states flowId eventId priority binding control state transition segments
     paymentInvocationIds resultInvocationIds receiverBinding methodBinding
@@ -55,6 +56,8 @@ def _project_metadata(item):
     if isinstance(item, Mapping):
         result = {key: _project_metadata(value) for key, value in item.items()
                   if key in _CONTEXT_FIELDS}
+        if item.get("version") in ("finish-order/1", "landing/1"):
+            result["version"] = item["version"]
         if isinstance(item.get("scores"), Mapping):
             result["scores"] = {key: value for key, value in item["scores"].items()
                                 if isinstance(key, str) and _IDENTIFIER.fullmatch(key)
@@ -87,6 +90,11 @@ def _feedback_record(record):
             fieldPath=path if isinstance(path, str) and _FIELD.fullmatch(path) else "$",
             message=message if safe_message else "调用失败，请核对该字段、对象 ID 和工具契约。",
         ))
+        if record["tool"] in ("edit_landing", "edit_finish_order") and path == "$.args.map_id":
+            diagnostics[-1].update(fieldPath="$.args.map_id", message="请选择已有对应设置的地图。")
+        elif (record["tool"] == "edit_landing" and isinstance(path, str)
+              and path.startswith("/initialSetup/landingRules/")):
+            diagnostics[-1].update(fieldPath="$.args.locations", message="请从本地图选择普通格，每格只选一次。")
     changes = [dict(path=item["path"],
                     old=_project_metadata(item["old"]), new=_project_metadata(item["new"]))
                for item in record["changes"] if _FIELD.fullmatch(item["path"])]

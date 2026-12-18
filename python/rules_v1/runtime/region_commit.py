@@ -58,6 +58,9 @@ def _encode(value):
 
 
 def _decode(value):
+    if isinstance(value, list) and value and value[0] == "zlib-json/1":
+        from .store import unpack_history
+        value = unpack_history(value)
     if not isinstance(value, list):
         return value
     kind, items = value

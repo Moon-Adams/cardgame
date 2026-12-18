@@ -289,8 +289,10 @@ class FacilityCallForm(_EditorForm):
         self.segment = _choices(_SEGMENTS)
         self.segment.setCurrentIndex(self.segment.findData(current_segment))
         self.position = _choices({})
-        self.method = _choices(METHODS)
+        self.method = _choices(METHODS | {"T.ROLL": "掷骰"})
         method = (self.call.get("methodBinding") or {}).get("methodId")
+        if not self.call and facility_rows(project, "dice") and not facility_rows(project, "facilities"):
+            method = "T.ROLL"
         if method in METHODS:
             self.method.setCurrentIndex(self.method.findData(method))
         self.receiver, self.reroll_of, self.face = (_choices({}) for _ in range(3))
@@ -306,8 +308,8 @@ class FacilityCallForm(_EditorForm):
         self.extras_empty.setText("没有其他符合条件的骰子。")
         for label, field in (
             ("动作编号", self.identifier), ("事件", self.event), ("执行段", self.segment),
-            ("执行位置", self.position), ("动作", self.method), ("重掷来源", self.reroll_of),
-            ("接收者（投掷首枚）", self.receiver), ("目标区域", self.region), ("放置朝向", self.facing),
+            ("执行位置", self.position), ("动作", self.method), ("掷骰方式", self.reroll_of),
+            ("使用的物料", self.receiver), ("目标区域", self.region), ("放置朝向", self.facing),
             ("骰面", self.face), ("追加骰子（可选）", self.extras), ("", self.extras_empty),
         ):
             self.form.addRow(label, field)
@@ -339,11 +341,11 @@ class FacilityCallForm(_EditorForm):
     def _method_changed(self, _index=None, *, source=None, receiver=None, face=None, extras=None):
         method = self.method.currentData()
         flow = self.events.get(self.event.currentData(), {}).get("flowId")
-        sources = ((f"{row['id']} · {row.get('eventId', '')}", row["id"]) for row in facility_calls(self.project)
+        sources = ((f"重掷「{row['id']}」 · {row.get('eventId', '')}", row["id"]) for row in facility_calls(self.project)
                    if (row.get("methodBinding") or {}).get("methodId") == "T.ROLL"
                    and row.get("flowId") == flow and row["id"] != self.call.get("id")
                    and not self.rolls.get(row["id"], {}).get("rerollOf"))
-        _fill(self.reroll_of, sources, source, placeholder="初次投掷")
+        _fill(self.reroll_of, sources, source, placeholder="首次投掷")
         self.form.setRowVisible(self.reroll_of, method == "T.ROLL")
         self.form.setRowVisible(self.region, method in ("T.PLACE", "T.RECYCLE"))
         self.form.setRowVisible(self.facing, method == "T.PLACE")
@@ -365,7 +367,11 @@ class FacilityCallForm(_EditorForm):
         configured = [row["instanceId"] for row in facility_rows(self.project, group)]
         self.available = [(f"{identifier} · {available.get(identifier, '已缺失')}", identifier)
                           for identifier in configured if origin is None or identifier in origin]
-        _fill(self.receiver, self.available, preferred, placeholder="选择已配置实例")
+        noun = "骰子" if group == "dice" else "设施"
+        self.form.labelForField(self.receiver).setText(f"使用的{noun}")
+        if preferred is None and group == "dice" and len(self.available) == 1:
+            preferred = self.available[0][1]
+        _fill(self.receiver, self.available, preferred, placeholder=f"选择{noun}")
         self._receiver_changed(face=face, extras=extras)
 
     def _checked(self):
@@ -401,7 +407,7 @@ class FacilityCallForm(_EditorForm):
         if not identifier:
             raise ValueError("请填写动作编号。")
         event = _required(self.event, "事件")
-        receiver = _required(self.receiver, "接收者")
+        receiver = _required(self.receiver, self.form.labelForField(self.receiver).text())
         method, segment = self.method.currentData(), self.segment.currentData()
         params, dice, reroll = {}, (), None
         if method in ("T.PLACE", "T.RECYCLE"):
@@ -489,9 +495,11 @@ class FacilityEditor(QDialog):
                     if can_add else "还没有骰子。点「创建骰子」可直接准备一颗，默认六个等权骰面。")
         else:
             events = self._draft["document"].get("events", ())
-            can_add = any(isinstance(event.get("segments"), dict) for event in events) and any(
-                facility_rows(self._draft, group) for group in MATERIAL_KIND)
-            reason = "请先配置设施或骰子，并创建带方法段的事件。"
+            has_event = any(isinstance(event.get("segments"), dict) for event in events)
+            can_add = has_event and any(facility_rows(self._draft, group) for group in MATERIAL_KIND)
+            reason = ("请先到「事件与流程 → 事件」新建事件，再回这里添加动作。"
+                      if not has_event else "请先在「设施」或「骰面」配置一个可用实例。")
+            self.empty[collection].setText("还没有设施或骰子动作。" if can_add else reason)
         add.setEnabled(enabled and can_add)
         add.setToolTip(reason if enabled and not can_add else "")
         edit.setEnabled(enabled and self._selected(collection) is not None)

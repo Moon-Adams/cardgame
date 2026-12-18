@@ -201,6 +201,9 @@ def compile_expanded_package(package, catalog, profile, compiler_version):
         votes = compile_votes(plan, fields)
         games = []
         additions = plan.get("initialSetup") or {}
+        if "turnPolicy" in additions:
+            from ..runtime.turn_policy import compile_policy
+            games.append(compile_policy(plan))
         if "roleRules" in additions:
             from .role_rules import compile_roles
             games.extend(compile_roles(plan, fields))
